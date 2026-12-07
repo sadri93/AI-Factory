@@ -59,7 +59,7 @@ Ajuster le backend Hermes et les paramètres adaptés à l’écart observé, co
 | [`agents/`](../../agents/) | Planification, découverte, recherche et analyse. |
 | [`packages/`](../../packages/) | Contrats de données et utilitaires génériques partagés, indépendants des services et des agents. |
 | [`infrastructure/`](../../infrastructure/) | Exécution, conteneurisation et observabilité opérationnelle. |
-| [`apps/`](../../apps/) | Tableau de bord qui lancera les missions et présentera leur état et leurs résultats via `api-gateway`. |
+| [`apps/`](../../apps/) | Tableau de bord qui lance les missions et présente leur état et leurs résultats. Il s’appuie sur une API simulée par MSW jusqu’à la disponibilité d’`api-gateway`. [Socle du tableau de bord](../../apps/dashboard/README.md) · [ADR 0004](../adr/0004-dashboard-foundation.md) |
 | [`docs/`](../) | Architecture, décisions structurantes, feuille de route et avancement. |
 
 Chaque composant porte son implémentation et ses tests. Les échanges passent par des interfaces explicites et le MVP utilise les répertoires existants.
