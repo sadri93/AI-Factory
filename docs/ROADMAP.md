@@ -4,7 +4,7 @@ La priorité est d’exécuter et d’évaluer une mission de bout en bout avec 
 
 | Chantier | Résultat visé |
 | --- | --- |
-| **Premier jalon — POC Hermes Agent** | Tester la recherche, l’extraction, la délégation et les appels d’outils avec un modèle OpenRouter. Produire un rapport sourcé et vérifier séparément la connexion à un serveur MCP existant. |
+| **Premier jalon — POC Hermes Agent** | Activer la clé OpenRouter dans Hermes sous WSL2 et vérifier une première réponse du modèle. Configurer ensuite le backend web et tester la recherche, l’extraction, la délégation et les appels d’outils. Produire un rapport sourcé et vérifier séparément la connexion à un serveur MCP existant. [Installation et configuration](HERMES-WSL.md) |
 | **Après évaluation — Collecte et traitement** | Décider du rôle de `fleet-engine` à partir des écarts observés. Cibler les besoins de collecte et d’extraction qui justifient un développement dédié. Prévoir la validation, la normalisation et la déduplication dans `data-pipeline`. |
 | Base de connaissances et RAG | Conserver les documents et leur provenance dans `knowledge-base`. Les indexer avec `rag-engine` pour retrouver des passages et produire des réponses sourcées. |
 | Missions et agents | Gérer le cycle de vie des missions avec `mission-engine` et mobiliser les agents de planification, de découverte, de recherche et d’analyse. |
