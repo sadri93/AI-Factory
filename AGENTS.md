@@ -27,3 +27,11 @@ Work from the monorepo root with Python 3.12 and uv. The architecture documentat
 - Put each package's tests in its `tests/` directory. Test observable behavior with deterministic data and test doubles for external services. Mark asynchronous tests with `@pytest.mark.asyncio`.
 - Include changes to `uv.lock` whenever dependency resolution changes. Declare runtime dependencies in the package that uses them and shared tools in the root `dev` dependency group.
 - Run `uv sync --locked`, `uv run --locked pytest`, `uv run --locked ruff check .`, and `uv run --locked ruff format --check .` before delivering a change.
+
+## GitHub Flow
+
+- For each task that changes the repository, fetch `origin` and create a short-lived branch from the latest `origin/main`. Preserve existing local work and reuse the task branch for follow-up changes.
+- Run the repository checks, stage only the task's files, and review the staged diff for secrets before committing. Never commit credentials, private keys, tokens, or local environment files containing secrets.
+- Write English commit messages using Conventional Commits. Use a short description after the type and optional scope, as in `ci: add Python checks`. [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+- After completing a task, push its branch to `origin`, open or update a pull request targeting `main`, and monitor GitHub Actions checks to completion. Diagnose failures, fix those within scope, and rerun checks before reporting the PR link, CI status, and any blockers.
+- Never force-push. Keep changes to `main` behind a pull request and obtain the user's explicit approval before merging. Leave auto-merge disabled.
