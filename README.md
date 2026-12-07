@@ -4,6 +4,8 @@ AI Factory est un monorepo conçu pour collecter et traiter des sources, constit
 
 Le moteur de missions exécute une recherche locale avec Hermes Agent et enregistre son résultat structuré. Le dépôt fournit aussi le package `fleet-engine` et décrit le rôle des autres composants. [Mission Engine](services/mission-engine/README.md) · [Fleet Engine](services/fleet-engine/README.md)
 
+Le tableau de bord React permet de lancer et de suivre des missions à partir d’une API simulée. Il s’installe et se vérifie avec pnpm, séparément du workspace Python. [Tableau de bord](apps/dashboard/README.md)
+
 ## Installation locale
 
 uv est l’unique gestionnaire de packages et de dépendances Python d’AI Factory. Chaque package déclare ses dépendances dans son `pyproject.toml`. Le `uv.lock` commun est versionné avec les manifestes, et `uv sync --locked` installe cette résolution en local et en CI. [ADR du workspace Python](docs/adr/0001-workspace-uv.md)
@@ -37,4 +39,5 @@ La suite vérifie les contrats, l’import des packages et le parcours de la CLI
 - [Architecture et responsabilités des composants](docs/architecture/README.md)
 - [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)
 - [ADR 0003 sur le noyau local et l’intégration Hermes](docs/adr/0003-mission-engine-core.md)
+- [ADR 0004 sur le socle du tableau de bord](docs/adr/0004-dashboard-foundation.md)
 - [Conventions de contribution](AGENTS.md)
