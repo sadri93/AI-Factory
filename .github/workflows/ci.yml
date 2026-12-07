@@ -42,3 +42,6 @@ jobs:
 
       - name: Build fleet-engine source distribution and wheel
         run: uv build --package fleet-engine
+
+      - name: Build mission-engine source distribution and wheel
+        run: uv build --package mission-engine

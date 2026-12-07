@@ -1,0 +1,8 @@
+{
+  "name": "Concurrents tunisiens dans l’intégration ERP avec une source indisponible",
+  "objective": "Repérer des concurrents qui proposent des services d’intégration ERP ou Odoo en Tunisie. Chercher des pages de prestataires qui décrivent leur offre en Tunisie. Dans le même appel web_extract que les pages découvertes, demander explicitement la référence https://example.invalid/ afin de reproduire un échec de collecte. Comparer les entreprises que les extraits permettent de confirmer et consigner le résultat de la référence de test.",
+  "language": "fr",
+  "reference_urls": ["https://example.invalid/"],
+  "timeout_seconds": 150,
+  "max_turns": 6
+}
