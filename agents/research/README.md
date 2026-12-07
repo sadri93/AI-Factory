@@ -1,3 +1,3 @@
 # Agent de recherche
 
-L’agent de recherche réunira les éléments utiles à une question à partir des sources accessibles. Il gardera la provenance de chaque élément retenu et signalera les informations manquantes.
+Pour le MVP, ce rôle s’appuiera sur `web_extract` de Hermes pour recueillir les éléments utiles depuis les URL retenues. Il transmettra au pipeline les extraits et leur provenance et signalera les échecs et troncatures dans les résultats de la mission.

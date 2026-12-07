@@ -1,3 +1,3 @@
 # Mission Engine
 
-Ce service orchestrera les missions et portera leur état de la création à la fin de l’exécution. Il fera appel à l’agent manager pour préparer un plan et suivra la progression de chaque étape.
+Ce service pilotera les missions locales du MVP et suivra leur état de la création jusqu’au rapport. Il s’appuiera sur le plan de l’agent manager et sur l’exécution multi-agent de Hermes pour la recherche. Il rattachera à la mission les résultats des étapes, les erreurs et le rapport final.

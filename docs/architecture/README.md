@@ -1,44 +1,61 @@
 # Architecture cible
 
-Le monorepo rassemble des composants aux responsabilités et aux interfaces distinctes. Le socle installe le package `fleet-engine` et documente les autres composants dans leurs README.
+Le monorepo rassemble les agents, services et contrats d’AI Factory. Le MVP réutilise Hermes Agent pour la recherche web, l’extraction et la délégation. AI Factory relie ces capacités au suivi de mission, à la conservation des sources et à la restitution sourcée. [ADR 0002](../adr/0002-mvp-hermes-first.md)
 
 ## POC Hermes Agent
 
-Le POC précède l’implémentation de Fleet Engine. Il évalue Hermes dans une session CLI ponctuelle, avec un modèle OpenRouter compatible avec le *tool calling* et un backend web configuré explicitement. Firecrawl est un candidat pour couvrir les deux opérations web avec un seul backend. Le POC produit un rapport Markdown et un relevé de sources local. Les services du monorepo font partie de la cible décrite plus bas.
+Le POC valide les appels d’outils sur une mission courte en session CLI. Il utilise un modèle OpenRouter compatible avec les appels d’outils et un backend web configuré explicitement. Firecrawl est un candidat pour couvrir les deux opérations web avec un seul backend.
 
-| Capacité | Réutilisation pour le POC | Responsabilité d’AI Factory |
+| Capacité | Vérification |
+| --- | --- |
+| Recherche web | Appeler `web_search` et vérifier la pertinence des URL candidates. [Outils web Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) |
+| Extraction | Appeler `web_extract` sur les URL retenues et vérifier le texte restitué, les troncatures et les erreurs par source. [Outils web Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) |
+| Délégation | Utiliser `delegate_task` pour confier une recherche à un sous-agent. Vérifier que son résumé permet au parent de sélectionner les sources avant d’extraire les preuves. [Délégation Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation) |
+
+Le POC reprend la question du scénario de bout en bout et livre un relevé de sources local et un court rapport Markdown. Un appel en lecture seule sur un serveur MCP existant constitue un essai d’intégration indépendant. [Scénario de recherche](#mission-de-recherche-de-bout-en-bout) · [Client MCP Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)
+
+## MVP Hermes-first
+
+Le MVP prolonge le POC par une exécution locale pilotée par `mission-engine`. Le moteur suit l’état des étapes et rattache leurs résultats et erreurs à la mission. L’agent manager prépare le plan de recherche. Le parent Hermes délègue la découverte et récupère les résultats des sous-agents. L’extraction des preuves est pilotée par le parent à partir des URL retenues, afin que le pipeline reçoive le contenu extrait et sa provenance.
+
+| Étape | Composant | Résultat |
 | --- | --- | --- |
-| Recherche web | `web_search` utilise le backend sélectionné. Hermes permet de choisir des backends distincts pour la recherche et l’extraction. [Outils web Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) | Définir les critères de découverte et de sélection. Mesurer la pertinence et la diversité avant d’envisager un classement propre au projet. |
-| Extraction | `web_extract` récupère le texte lisible à partir d’URL. Les pages longues peuvent être tronquées dans le résultat présenté à l’agent. [Outils web Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search) | Conserver les extraits utiles dans leur langue d’origine et leur provenance. Réserver la collecte spécialisée, les formats mal couverts et les reprises à Fleet Engine si les essais montrent un besoin. Le stockage durable et la normalisation relèvent des composants prévus. |
-| Délégation | `delegate_task` lance un sous-agent au contexte isolé qui hérite des outils activés. En session ponctuelle, le parent attend son résultat. Le résumé du sous-agent remonte au parent. [Délégation Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation) | Donner au sous-agent un objectif de découverte et une forme de résultat. Garder l’extraction des preuves chez le parent pour conserver les passages utilisés dans le rapport. Le suivi durable du cycle de vie des missions relève de `mission-engine`. |
-| MCP | Hermes se connecte à des serveurs MCP locaux via stdio ou distants via HTTP et permet de sélectionner les outils exposés. Tester à part un appel en lecture sur un serveur existant. [Client MCP Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) | Définir les contrats et développer un adaptateur ou un serveur MCP uniquement si une capacité propre à AI Factory doit être exposée. |
-| OpenRouter | Hermes prend en charge OpenRouter comme fournisseur d’inférence. Choisir un modèle compatible avec les appels d’outils et vérifier ces appels en pratique. Le backend web Hermes se règle séparément. [Fournisseurs Hermes](https://hermes-agent.nousresearch.com/docs/integrations/providers) · [Appels d’outils OpenRouter](https://openrouter.ai/blog/tutorials/tool-calling/) | Choisir le modèle et relever la latence et le coût disponible pour la mission. La synthèse repose sur le modèle. Le format du rapport et la vérification des citations relèvent du projet. |
+| Planification et suivi | [Mission Engine](../../services/mission-engine/) et [agent manager](../../agents/manager/) | Mission identifiée, plan, état des étapes et bilan d’exécution. |
+| Découverte | [Agent de découverte](../../agents/discovery/) | URL candidates issues de `web_search`, accompagnées d’un motif de sélection. |
+| Recherche et extraction | [Agent de recherche](../../agents/research/) | Passages issus de `web_extract`, avec URL, titre, date de consultation, langue d’origine et indications d’échec ou de troncature. |
+| Traitement minimal | [Data Pipeline](../../services/data-pipeline/) | Structure validée, métadonnées normalisées et doublons de contenu rapprochés. Le texte source reste dans sa langue d’origine et les références de provenance sont conservées. |
+| Stockage durable | [Base de connaissances](../../services/knowledge-base/) | Documents et passages accessibles après redémarrage, avec identifiants stables, provenance et association aux missions qui les ont utilisés. |
+| Recherche dans le corpus | [RAG Engine](../../services/rag-engine/) | Passages pertinents pour la question, retrouvés à partir d’un index du corpus persistant et accompagnés de leurs identifiants. L’index peut être reconstruit à partir de la base. |
+| Analyse et rapport | [Agent d’analyse](../../agents/analysis/) | Rapport Markdown rattaché à la mission. Les conclusions citent les passages retrouvés et leurs sources. Les lacunes et divergences sont explicites. |
+
+L’entrée du pipeline contient le texte restitué par `web_extract` et les métadonnées associées à chaque URL. Le rapport cite les identifiants de passage renvoyés par le RAG. Les composants partagent dans `shared-models` les contrats nécessaires à ces échanges. Une extraction répétée du même contenu peut réutiliser les identifiants persistés. Une modification du texte doit préserver les passages déjà cités dans les rapports précédents. Les choix de transport, de stockage et d’indexation seront documentés à l’implémentation.
 
 ### Mission de recherche de bout en bout
 
 **Question proposée** — Comment uv et pip contribuent-ils à l’installation reproductible des dépendances d’un projet Python 3.12 ?
 
-1. **Découvrir.** Le parent délègue à un sous-agent la formulation de requêtes complémentaires et la recherche de sources publiques. Le sous-agent privilégie les documentations officielles, écarte les doublons et renvoie les URL candidates avec une justification par source.
-2. **Collecter.** Le parent retient deux ou trois sources, appelle `web_extract` et relève pour chacune l’URL, le titre, la date de consultation, les passages utiles dans leur langue d’origine et les éventuels échecs ou troncatures. Si une conclusion manque d’appui, il affine la recherche ou signale la lacune.
-3. **Restituer.** Le parent génère un court rapport Markdown en français. Chaque conclusion est reliée à une source et à un passage du relevé. Le rapport indique les limites et les questions restées ouvertes.
+1. Le manager prépare le plan. Le parent délègue la recherche de sources publiques et reçoit les URL candidates.
+2. Le parent sélectionne deux ou trois sources, lance l’extraction et transmet au pipeline les extraits et leur provenance. Un échec ou une troncature est enregistré avec la source concernée. Si les preuves sont insuffisantes, la mission consigne cette limite dans son résultat.
+3. Le pipeline valide les données et la base conserve les documents et leurs passages. Après redémarrage, vérifier qu’ils sont consultables par identifiant et que le RAG les retrouve pour la question. Réexécuter la collecte sur le même contenu pour vérifier la déduplication et la conservation des liens de provenance.
+4. L’agent d’analyse rédige un rapport Markdown en français à partir des passages retrouvés. Contrôler que chaque citation renvoie à un passage consultable et que celui-ci étaye la conclusion.
 
-**Évaluation proposée.** Relancer la même mission et contrôler manuellement les citations et leur correspondance avec les extraits. Examiner la pertinence des sources, les échecs d’extraction et la qualité du rapport. Noter le modèle, le backend, la durée et les coûts mesurables. Le test MCP est un essai d’intégration indépendant du rapport. Le bilan identifie les capacités à réutiliser et les écarts qui justifieraient un développement dans Fleet Engine.
+Relever le modèle, le backend, le nombre de sources demandées et exploitables, les échecs et troncatures, le temps de collecte, la durée de la mission et les coûts mesurables. Ces données servent à comparer les exécutions et à diagnostiquer les écarts.
 
-## Composants cibles
+### Conditions de réexamen de Fleet Engine
+
+Mesurer la collecte sur un scénario représentatif avec des objectifs explicites de volume, de durée et de budget. Reproduire les écarts qui empêchent de tenir ces objectifs, par exemple un plafond de débit, une latence de collecte trop élevée ou un coût par source exploitable au-delà du budget. Attribuer l’écart à la recherche ou à l’extraction avant d’évaluer un service de collecte.
+
+Ajuster le backend Hermes et les paramètres adaptés à l’écart observé, comme la taille des lots ou la concurrence, puis comparer les résultats à charge équivalente. Si la limite persiste, documenter dans un ADR les mesures, le besoin prioritaire, le bénéfice attendu de Fleet Engine et son coût d’exploitation. Le package existant est le point d’extension si cette décision est prise. Les résultats d’un collecteur spécialisé emprunteront la même interface d’entrée du pipeline.
+
+## Organisation du monorepo
 
 | Répertoire | Responsabilité |
 | --- | --- |
-| [`services/`](../../services/) | Fournir les capacités de collecte, de traitement, de stockage, de recherche et d’orchestration. |
-| [`agents/`](../../agents/) | Apporter des capacités spécialisées de planification, de découverte, de recherche et d’analyse. |
-| [`packages/`](../../packages/) | Partager les contrats de données et les utilitaires génériques utilisés par plusieurs composants. |
-| [`infrastructure/`](../../infrastructure/) | Définir les moyens d’exécuter et d’observer les composants. |
-| [`apps/`](../../apps/) | Fournir l’interface utilisateur et accéder aux capacités du système via l’API publique. |
-| [`docs/`](../) | Décrire le projet et son architecture, suivre son avancement et consigner les décisions structurantes. |
+| [`services/`](../../services/) | Orchestration de mission, traitement, stockage et recherche dans le MVP. Collecte spécialisée selon les mesures et API publique dans une étape ultérieure. |
+| [`agents/`](../../agents/) | Planification, découverte, recherche et analyse. |
+| [`packages/`](../../packages/) | Contrats de données et utilitaires génériques partagés, indépendants des services et des agents. |
+| [`infrastructure/`](../../infrastructure/) | Exécution, conteneurisation et observabilité opérationnelle. |
+| [`apps/`](../../apps/) | Tableau de bord qui lancera les missions et présentera leur état et leurs résultats via `api-gateway`. |
+| [`docs/`](../) | Architecture, décisions structurantes, feuille de route et avancement. |
 
-## Flux prévus
-
-- **Collecte et indexation.** `fleet-engine` collecte les sources et en extrait le contenu. `data-pipeline` prépare ces données pour `knowledge-base`, qui conserve les documents et leur provenance. `rag-engine` indexe les documents et s’appuie sur les passages retrouvés pour répondre aux questions.
-- **Exécution d’une mission.** Le tableau de bord passe par `api-gateway` pour déposer et suivre une mission. `mission-engine` gère son cycle de vie. L’agent manager propose un plan qui fait intervenir les agents de découverte, de recherche et d’analyse selon la mission.
-- **Dépendances partagées.** Les composants peuvent utiliser `shared-models` pour leurs contrats et `shared-utils` pour les fonctions génériques. Ces packages sont indépendants des services et des agents.
-
-Chaque service ou agent porte son implémentation et ses tests. Les échanges entre composants passent par des interfaces explicites. Le transport et le déploiement seront documentés lors de l’implémentation des premiers échanges.
+Chaque composant porte son implémentation et ses tests. Les échanges passent par des interfaces explicites et le MVP utilise les répertoires existants.
