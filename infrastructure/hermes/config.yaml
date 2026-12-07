@@ -11,6 +11,9 @@ agent:
   api_max_retries: 1
   auto_recovery_cycles: 0
   run_budget_seconds: 240
+tools:
+  tool_search:
+    enabled: "off"
 compression:
   enabled: false
 auxiliary:

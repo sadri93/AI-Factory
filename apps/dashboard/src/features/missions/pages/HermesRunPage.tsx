@@ -104,7 +104,7 @@ function HermesRun({ id }: { id: string }) {
         role="status"
       >
         <Badge>{partial ? 'Partial' : status.replaceAll('_', ' ')}</Badge>
-        {runtime && <span>{runtime.model}</span>}
+        {runtime?.model && <span>{runtime.model}</span>}
         {usage?.total_tokens !== undefined && (
           <span>{usage.total_tokens.toLocaleString()} tokens</span>
         )}
@@ -129,7 +129,7 @@ function HermesRun({ id }: { id: string }) {
       {report && (
         <Card>
           <CardHeader>
-            <CardTitle>Research report</CardTitle>
+            <CardTitle>Hermes response</CardTitle>
           </CardHeader>
           <CardContent>
             <MissionReport markdown={report} />

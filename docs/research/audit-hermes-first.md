@@ -32,6 +32,8 @@ Audit du 7 décembre 2026 à partir de la CLI installée, de la copie source, de
 | Modèles et fournisseurs | Routes par profil, options par requête, alias de modèles, modèles auxiliaires et modèles locaux OpenAI-compatibles. Les enfants peuvent hériter de la route du parent ou avoir des routes approuvées. | Natif. Valider chaque combinaison modèle et appels d'outils. Le profil livré désactive les replis. Le dashboard envoie le brief et laisse le modèle sous contrôle du profil. [Fournisseurs][providers] · [Configuration][config] |
 | API et intégration | Runs pour un travail asynchrone, Responses/Chat Completions pour les clients compatibles, REST de sessions, JSON-RPC du gateway/ACP pour un client conversationnel, Python `AIAgent` pour un processus intégré. | Natif. Runs répond au parcours mission. SSH, ACL, authentification utilisateur et autorisation par tenant demandent une intégration spécifique si le service devient partagé. [API][api] · [Intégration][programmatic] · [Python][python] |
 
+Une vérification locale de Kanban a créé deux cartes sur un profil isolé. La carte dépendante était en `todo`, puis est passée en `ready` après la clôture du prérequis. Le dispatcher l'a sélectionnée en mode `--dry-run` sans exécuter de worker. Le profil de mission du dashboard reste centré sur un tour.
+
 ## Données, outils et sécurité
 
 | Capacité | Disponibilité et usage | Limite et maturité pour AI Factory |
