@@ -43,6 +43,18 @@ def encode(value: dict[str, object]) -> bytes:
 
 def execute(request: dict[str, object], journal: ToolJournal) -> dict[str, object]:
     # Hermes resolves configuration and credentials at import time.
+    queries = request.get("queries")
+    if queries and isinstance(queries, list):
+        from tools.calls import handle_function_call  # type: ignore[import-not-found]
+
+        for index, query in enumerate(queries):
+            args = {"query": query, "limit": 12}
+            output = handle_function_call(
+                "web_search", args, enabled_toolsets=["search"]
+            )
+            journal.record(str(index), "web_search", args, output)
+        return {"completed": True, "journal_full": journal.full}
+
     from run_agent import AIAgent  # type: ignore[import-not-found]
 
     agent = AIAgent(
@@ -50,7 +62,7 @@ def execute(request: dict[str, object], journal: ToolJournal) -> dict[str, objec
         provider="openrouter",
         providers_allowed=request["providers_allowed"],
         provider_require_parameters=True,
-        enabled_toolsets=["web"],
+        enabled_toolsets=["search" if request.get("search_only") else "web"],
         quiet_mode=True,
         skip_context_files=True,
         skip_memory=True,

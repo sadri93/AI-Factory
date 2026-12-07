@@ -1,9 +1,15 @@
+import asyncio
 import json
 import subprocess
 from pathlib import Path
 
 import pytest
+from mission_engine import cli
 from mission_engine.contracts import MissionResult, MissionStatus
+from mission_engine.ecommerce import Discovery, EcommerceAgent
+from mission_engine.ecommerce_models import SiteStatus
+from mission_engine.public_web import PublicPage
+from pydantic import HttpUrl
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 FAKE_SDK = """
@@ -169,3 +175,119 @@ def test_cli_persists_missing_credentials(
     result = MissionResult.model_validate_json(next(output.glob("*.json")).read_bytes())
     assert result.status == MissionStatus.FAILED
     assert "OPENROUTER_API_KEY" in result.issues[0].message
+
+
+class ParallelPages:
+    def __init__(self) -> None:
+        self.release = asyncio.Event()
+        self.active = 0
+
+    async def fetch(self, candidate: HttpUrl) -> PublicPage:
+        self.active += 1
+        try:
+            if self.active == 3:
+                self.release.set()
+            await asyncio.wait_for(self.release.wait(), 1)
+            host = candidate.host
+            if host == "shop6.tn":
+                return PublicPage(
+                    candidate, blocked=True, error="robots.txt disallows this URL."
+                )
+            if host == "shop7.tn":
+                return PublicPage(candidate, 200, b"<h1>Catalogue unavailable</h1>")
+            if host == "shop8.tn":
+                return PublicPage(
+                    candidate, 200, b"<h1>Partial content", truncated=True
+                )
+            return PublicPage(
+                candidate,
+                200,
+                b"""
+                <article class="product-miniature">
+                <h2 class="product-title"><a href="/detail/smartphone">Phone &lt;script&gt;</a></h2>
+                <span class="regular-price">649,000 DT</span><span class="price">599,000 DT</span>
+                </article>
+                """,
+            )
+        finally:
+            self.active -= 1
+
+
+FAKE_TOOLS = """
+import json
+
+
+def handle_function_call(name: str, args: dict[str, object], *, enabled_toolsets: list[str]) -> str:
+    assert name == "web_search" and enabled_toolsets == ["search"]
+    assert "Tunisie" in args["query"]
+    return json.dumps({"data": {"web": [
+        {"url": f"https://shop{i}.tn/catalogue", "title": f"Shop {i} Tunisie"}
+        for i in range(1, 9)
+    ] + [
+        {"url": "https://www.shop1.tn/duplicate"},
+        {"url": "https://external.example/catalogue"},
+    ]}})
+"""
+
+
+def test_ecommerce_cli_creates_aligned_terminal_json_and_html_outputs(
+    tmp_path: Path,
+    hermes_checkout: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    tools = hermes_checkout / "tools"
+    tools.mkdir()
+    (tools / "__init__.py").touch()
+    (tools / "calls.py").write_text(FAKE_TOOLS, encoding="utf-8")
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    settings = json.loads((EXAMPLES / "ecommerce-tunisie.json").read_bytes())
+    settings["ecommerce"]["concurrency"] = 3
+    mission = tmp_path / "mission.json"
+    mission.write_text(json.dumps(settings), encoding="utf-8")
+    output = tmp_path / "output"
+    pages = ParallelPages()
+
+    def create_agent(discovery: Discovery) -> EcommerceAgent:
+        return EcommerceAgent(discovery, pages)
+
+    monkeypatch.setattr(cli, "EcommerceAgent", create_agent)
+    exit_code = cli.main(
+        [
+            str(mission),
+            "--output-dir",
+            str(output),
+            "--hermes-checkout",
+            str(hermes_checkout),
+        ]
+    )
+    assert exit_code == 3
+    artifact = next(output.glob("*.json"))
+    result = MissionResult.model_validate_json(artifact.read_bytes())
+    assert result.status == MissionStatus.PARTIAL
+    assert result.ecommerce is not None
+    metrics = result.ecommerce.metrics
+    assert metrics.domains_discovered == metrics.sites_attempted == 8
+    assert (
+        metrics.sites_collected
+        == metrics.promotions_observed
+        == metrics.prices_observed
+        == 5
+    )
+    assert metrics.peak_concurrency == 3
+    assert metrics.sites_blocked == metrics.sites_truncated == 1
+    assert metrics.sites_without_products == 2
+    assert result.metrics.search_calls == len(settings["ecommerce"]["search_queries"])
+    assert result.metrics.usage.estimated_cost_usd == 0.0
+    assert result.metrics.usage.llm_calls == 0
+    assert metrics.web_search_cost_usd is None
+    assert result.ecommerce.sites[5].status == SiteStatus.BLOCKED
+    assert result.ecommerce.sites[0].observed_at
+    html = artifact.with_suffix(".html").read_text(encoding="utf-8")
+    assert "Phone &lt;script&gt;" in html and "<script>" not in html
+    assert "599.000 TND" in html and "https://shop1.tn/catalogue" in html
+    terminal = capsys.readouterr().out
+    assert (
+        "Phone <script> · 599.000 TND" in terminal
+        and "Sites avec des produits · 5" in terminal
+    )

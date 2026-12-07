@@ -112,6 +112,18 @@ def _prompt(mission: Mission) -> str:
     )
 
 
+def _discovery_prompt(mission: Mission) -> str:
+    return (
+        "Use web_search to discover public retail product pages for the objective below. "
+        "Search with three distinct concrete product terms, requesting 12 results at a time "
+        "to find at least ten different Tunisian .tn stores. Prefer product detail pages and "
+        "retailer category pages showing the requested products. Skip home pages, rental "
+        "offers, comparison sites, news, ads, directories and login pages. "
+        "Use search only. End with a short summary of the discovery.\n\n"
+        f"Objective: {mission.objective}"
+    )
+
+
 def _search(event: _ToolEvent, result: AgentResult) -> None:
     result.search_calls += 1
     response = _SearchOutput.model_validate_json(event.output)
@@ -265,7 +277,23 @@ class HermesAgent:
     name = "hermes"
 
     async def execute(self, mission: Mission) -> AgentResult:
-        if not os.environ.get("OPENROUTER_API_KEY", "").strip():
+        return await self._execute(mission, _prompt(mission))
+
+    async def discover(self, mission: Mission) -> AgentResult:
+        queries = mission.ecommerce.search_queries if mission.ecommerce else ()
+        return await self._execute(
+            mission, _discovery_prompt(mission), search_only=True, queries=queries
+        )
+
+    async def _execute(
+        self,
+        mission: Mission,
+        prompt: str,
+        *,
+        search_only: bool = False,
+        queries: tuple[str, ...] = (),
+    ) -> AgentResult:
+        if not queries and not os.environ.get("OPENROUTER_API_KEY", "").strip():
             return AgentResult(
                 termination=Termination.FAILED,
                 issues=[
@@ -289,7 +317,9 @@ class HermesAgent:
                         "max_turns": mission.max_turns,
                         "max_output_tokens": mission.max_output_tokens,
                         "timeout_seconds": mission.timeout_seconds,
-                        "prompt": _prompt(mission),
+                        "prompt": prompt,
+                        "search_only": search_only,
+                        "queries": queries,
                     }
                 ),
                 encoding="utf-8",
@@ -310,7 +340,17 @@ class HermesAgent:
                         )
                     ],
                 )
-            return self._collect(mission, directory, code)
+            result = self._collect(mission, directory, code)
+            if queries:
+                # Direct native search does not call an inference provider.
+                result.usage = Usage(
+                    llm_calls=0,
+                    input_tokens=0,
+                    output_tokens=0,
+                    reasoning_tokens=0,
+                    estimated_cost_usd=0,
+                )
+            return result
 
     def _collect(
         self, mission: Mission, directory: Path, code: int | None

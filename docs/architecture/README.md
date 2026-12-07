@@ -20,6 +20,8 @@ Le MVP prolonge le POC par une exécution locale pilotée par `mission-engine`. 
 
 Le noyau disponible lance une session Hermes dédiée avec les outils web. Une mission JSON fixe l’objectif, la langue et les limites d’exécution. Le runner transforme le retour du runtime en un résultat typé et la CLI le publie dans un fichier JSON par exécution. La délégation de tâches et le passage des extraits au pipeline relèvent des étapes suivantes du MVP. [Contrats et exécution](../../services/mission-engine/README.md) · [ADR 0003](../adr/0003-mission-engine-core.md)
 
+La mission e-commerce réutilise le runner et Hermes pour la découverte d’URL. Elle collecte les pages publiques en parallèle, extrait les offres avec leurs preuves et produit les sorties terminal, JSON et HTML à partir du même résultat. [ADR 0005](../adr/0005-collecte-ecommerce.md) · [Validation en Tunisie](../poc/hermes/ecommerce-tunisie.md)
+
 | Étape | Composant | Résultat |
 | --- | --- | --- |
 | Planification et suivi | [Mission Engine](../../services/mission-engine/) et [agent manager](../../agents/manager/) | Mission identifiée, plan, état des étapes et bilan d’exécution. |

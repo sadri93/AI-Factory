@@ -6,7 +6,7 @@ Le moteur exécute une mission de recherche locale, rattache les preuves et les 
 
 Depuis la racine du dépôt, synchroniser le workspace sous Python 3.12 avec `uv sync --locked`. Puis installer Hermes selon sa procédure officielle. L’adaptateur a été vérifié sous Linux avec Hermes Agent v0.23.6, révision `a6d60eda2aa6`, et le Python 3.14.9 géré par Hermes. Il utilise le lanceur d’environnement de la copie source située par défaut dans `~/.hermes/hermes-agent`. Utiliser `--hermes-checkout` si la copie est ailleurs. [Installation de Hermes Agent](https://github.com/NousResearch/hermes-agent) · [Interface Python](https://hermes-agent.nousresearch.com/docs/guides/python-library)
 
-Fournir `OPENROUTER_API_KEY` dans l’environnement de la commande via le gestionnaire de secrets local. Le profil temporaire sélectionne Firecrawl et accepte une clé `FIRECRAWL_API_KEY` si elle est provisionnée. Le modèle OpenRouter par défaut est celui du POC, `nvidia/nemotron-3-ultra-550b-a55b:free`, servi par Nvidia. Les options `--model` et `--route` permettent de changer le couple modèle et fournisseur. Vérifier la disponibilité et les tarifs du modèle choisi auprès d’OpenRouter. [POC Hermes](../../docs/poc/hermes/resultats.md) · [Catalogue OpenRouter](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free)
+Pour une mission pilotée par un modèle, fournir `OPENROUTER_API_KEY` dans l’environnement de la commande via le gestionnaire de secrets local. Le profil temporaire sélectionne Firecrawl et accepte une clé `FIRECRAWL_API_KEY` si elle est provisionnée. Le modèle OpenRouter par défaut est celui du POC, `nvidia/nemotron-3-ultra-550b-a55b:free`, servi par Nvidia. Les options `--model` et `--route` permettent de changer le couple modèle et fournisseur. Vérifier la disponibilité et les tarifs du modèle choisi auprès d’OpenRouter. [POC Hermes](../../docs/poc/hermes/resultats.md) · [Catalogue OpenRouter](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free)
 
 ```sh
 uv run --locked mission-engine services/mission-engine/examples/concurrents-tunisie.json
@@ -32,6 +32,23 @@ Une entrée CLI invalide retourne le code 2. Une erreur d’écriture retourne l
 
 Les traces d’outils vérifient que chaque URL exploitée est issue des candidats ou des références fournies. Le statut reflète l’exécution et la disponibilité des preuves. La vérification éditoriale compare les affirmations du rapport aux extraits collectés, notamment lorsque Hermes tronque une page.
 
+## Mission e-commerce tunisienne
+
+```sh
+uv sync --locked
+uv run --locked mission-engine services/mission-engine/examples/ecommerce-tunisie.json
+```
+
+Le bloc `ecommerce` active la collecte de fiches ou catalogues publics. La mission fournie cible les smartphones et accessoires. Elle transmet quatre requêtes de recherche à l’outil natif de Hermes, qui découvre les URL. Ce mode utilise Firecrawl et consomme zéro token LLM. Sans `search_queries`, Hermes formule les requêtes à partir de l’objectif avec le modèle configuré. Le rapport comptabilise alors les métriques LLM retournées par Hermes. [Relevé de validation](../../docs/poc/hermes/ecommerce-tunisie.md)
+
+Le moteur retient une URL découverte par domaine marchand en `.tn`, dans l’ordre des résultats, avec un objectif de cinq domaines ayant fourni des produits. `site_limit` règle la taille de l’échantillon entre 5 et 15 (12 par défaut). `concurrency` borne les sites simultanés entre 1 et 8 (5 par défaut). La découverte dispose des deux tiers du délai global et chaque site a jusqu’à 20 secondes pour la collecte HTTP. Les requêtes directes portent l’identifiant `AIFactory`. Le moteur vérifie `robots.txt` avant la page et après un changement d’origine lors d’une redirection. Il conserve l’URL complète, y compris ses paramètres. Un refus, une politique impossible à vérifier ou une redirection hors du site est enregistré sans relance sur une autre URL.
+
+Les preuves proviennent de fiches JSON-LD ou d’éléments HTML de catalogue pris en charge. La collecte échantillonne jusqu’à 12 produits uniques par page. Chaque produit conserve la valeur observée, son emplacement dans la page et le lien de la fiche s’il est disponible. Un prix barré explicite et supérieur au prix actuel dans la même devise donne une promotion. Les champs absents ou ambigus restent à `null`. Au-delà de 2 Mio, la page est signalée comme tronquée. Seuls ses blocs JSON-LD fermés et valides sont alors exploités.
+
+Le terminal présente les mesures, l’état de chaque site et jusqu’à trois produits par site. Les fichiers JSON et HTML portant le même identifiant contiennent tous les produits et les preuves retenues. Le HTML est autonome et s’ouvre localement. Les mesures de la mission regroupent la durée totale, les latences par site, le pic de concurrence, les résultats de collecte et la consommation LLM. Le coût de la recherche web reste à `null` quand le backend ne le communique pas.
+
+Le code 3 signale une collecte partielle, par exemple lorsqu’un site refuse l’accès, lorsqu’il manque des données structurées ou lorsque cinq sites exploitables n’ont pas pu être atteints malgré des résultats disponibles. Le code 1 signale l’absence de produits exploitables. Le code 124 signale le dépassement du délai global et conserve les sites qui ont déjà répondu.
+
 ## Vérification
 
-`uv run --locked pytest services/mission-engine` couvre les contrats et la CLI avec un double de l’interface Python de Hermes. Il vérifie la découverte suivie d’une extraction, la conservation des résultats partiels, la limite murale, le masquage des secrets et le format du fichier persistant. Les deux exemples permettent de vérifier séparément l’intégration réseau réelle. [Relevé de validation](../../docs/poc/hermes/mission-engine.md)
+`uv run --locked pytest services/mission-engine` couvre les contrats, la CLI, la collecte parallèle, les refus d’accès, les réponses tronquées et la concordance des rapports, avec des doubles de Hermes et des sites. Les exemples permettent de vérifier séparément l’intégration réseau réelle. [Recherche de concurrents](../../docs/poc/hermes/mission-engine.md) · [Collecte e-commerce](../../docs/poc/hermes/ecommerce-tunisie.md)

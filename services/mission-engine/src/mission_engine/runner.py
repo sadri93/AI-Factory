@@ -15,6 +15,7 @@ from mission_engine.contracts import (
     MissionStatus,
     Termination,
 )
+from mission_engine.ecommerce_models import MIN_SITES
 
 
 class Agent(Protocol):
@@ -29,6 +30,19 @@ class Agent(Protocol):
 def _status(result: AgentResult, usable_count: int) -> MissionStatus:
     if result.termination == Termination.TIMED_OUT:
         return MissionStatus.TIMED_OUT
+    if result.ecommerce is not None:
+        metrics = result.ecommerce.metrics
+        if not metrics.sites_collected:
+            return MissionStatus.FAILED
+        if (
+            result.termination == Termination.FAILED
+            or result.issues
+            or metrics.sites_collected < MIN_SITES
+            or metrics.sites_collected < metrics.sites_selected
+            or metrics.sites_truncated
+        ):
+            return MissionStatus.PARTIAL
+        return MissionStatus.SUCCEEDED
     if not usable_count:
         return MissionStatus.FAILED
     if (
@@ -67,7 +81,7 @@ async def run_mission(mission: Mission, agent: Agent) -> MissionResult:
     duration = monotonic() - start
     available = [source for source in result.sources if source.usable]
     issues = list(result.issues)
-    if result.termination == Termination.COMPLETED:
+    if result.termination == Termination.COMPLETED and result.ecommerce is None:
         if not available:
             issues.append(
                 Issue(stage="extraction", message="The run returned no usable sources.")
@@ -85,6 +99,7 @@ async def run_mission(mission: Mission, agent: Agent) -> MissionResult:
         candidates=result.candidates,
         sources=result.sources,
         issues=issues,
+        ecommerce=result.ecommerce,
         metrics=Metrics(
             duration_seconds=round(duration, 3),
             search_calls=result.search_calls,
@@ -99,15 +114,26 @@ async def run_mission(mission: Mission, agent: Agent) -> MissionResult:
     )
 
 
-def save_result(result: MissionResult, directory: Path) -> Path:
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    destination = directory / f"{result.run_id}.json"
-    with NamedTemporaryFile(dir=directory, delete=False) as temporary:
+def publish_text(destination: Path, text: str) -> Path:
+    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=destination.parent, delete=False) as temporary:
         pending = Path(temporary.name)
         try:
-            temporary.write((result.model_dump_json(indent=2) + "\n").encode())
+            temporary.write(text.encode())
             temporary.close()
             os.replace(pending, destination)
         finally:
             pending.unlink(missing_ok=True)
     return destination
+
+
+def save_result(result: MissionResult, directory: Path) -> Path:
+    exclude = (
+        None
+        if result.mission.ecommerce
+        else {"ecommerce": True, "mission": {"ecommerce"}}
+    )
+    return publish_text(
+        directory / f"{result.run_id}.json",
+        result.model_dump_json(indent=2, exclude=exclude) + "\n",
+    )
