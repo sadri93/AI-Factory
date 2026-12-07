@@ -1,0 +1,18 @@
+{
+  "name": "Prix et promotions de smartphones en Tunisie",
+  "objective": "Découvrir des sites marchands en Tunisie qui vendent des smartphones et accessoires Samsung Galaxy A, Xiaomi Redmi Note et Honor. Relever les prix publics en dinars tunisiens et les promotions affichées sur les pages accessibles.",
+  "language": "fr",
+  "timeout_seconds": 210,
+  "max_turns": 8,
+  "max_output_tokens": 1024,
+  "ecommerce": {
+    "site_limit": 12,
+    "concurrency": 5,
+    "search_queries": [
+      "smartphone Samsung Galaxy A prix Tunisie boutiques en ligne",
+      "smartphone Xiaomi Redmi Note prix Tunisie acheter",
+      "smartphone Honor prix Tunisie vente en ligne",
+      "téléphone Samsung Xiaomi Honor Tunisie site e-commerce catalogue prix"
+    ]
+  }
+}

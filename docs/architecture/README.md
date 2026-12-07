@@ -18,7 +18,9 @@ Le POC reprend la question du scénario de bout en bout et livre un relevé de s
 
 Le MVP prolonge le POC par une exécution locale pilotée par `mission-engine`. Le moteur suit l’état des étapes et rattache leurs résultats et erreurs à la mission. L’agent manager prépare le plan de recherche. Le parent Hermes délègue la découverte et récupère les résultats des sous-agents. L’extraction des preuves est pilotée par le parent à partir des URL retenues, afin que le pipeline reçoive le contenu extrait et sa provenance.
 
-Le noyau disponible lance une session Hermes dédiée avec les outils web. Une mission JSON fixe l’objectif, la langue et les limites d’exécution. Le runner transforme le retour du runtime en un résultat typé et la CLI le publie dans un fichier JSON par exécution. La délégation de tâches et le passage des extraits au pipeline relèvent des étapes suivantes du MVP. [Contrats et exécution](../../services/mission-engine/README.md) · [ADR 0003](../adr/0003-mission-engine-core.md)
+Le noyau exécute une fonction asynchrone qui produit un résultat typé. La CLI de démonstration sélectionne cette fonction dans le registre et compose les capacités utiles au scénario. L’adaptateur Hermes lance une session dédiée avec les outils web. Une mission JSON fixe l’objectif, la langue et les limites d’exécution. La délégation de tâches et le passage des extraits au pipeline relèvent des étapes suivantes du MVP. [Contrats et exécution](../../services/mission-engine/README.md) · [ADR 0007](../adr/0007-registre-scenarios.md)
+
+La mission e-commerce réutilise le runner et Hermes pour la découverte d’URL. Elle collecte les pages publiques en parallèle et les persiste en artefacts, avant l’extraction des offres et la génération des rapports. Un autre consommateur peut relire les mêmes octets. Les scénarios locaux composent les capacités d’acquisition et d’exploitation, tandis que le runner suit les résultats et le temps d’exécution. [ADR 0005](../adr/0005-collecte-ecommerce.md) · [ADR 0006](../adr/0006-artefacts-acquisition.md)
 
 | Étape | Composant | Résultat |
 | --- | --- | --- |

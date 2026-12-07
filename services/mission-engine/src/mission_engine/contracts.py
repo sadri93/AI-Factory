@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
@@ -36,6 +38,7 @@ class Source(BaseModel):
     text: str = ""
     truncated: bool = False
     error: str | None = None
+    artifact_id: UUID | None = Field(default=None, exclude=True)
 
     @property
     def usable(self) -> bool:
@@ -77,6 +80,8 @@ class AgentResult(BaseModel):
     search_calls: int = Field(default=0, ge=0)
     extraction_calls: int = Field(default=0, ge=0)
     usage: Usage = Field(default_factory=Usage)
+    trace_artifact_id: UUID | None = Field(default=None, exclude=True)
+    trace_truncated: bool = Field(default=False, exclude=True)
 
 
 class MissionStatus(StrEnum):

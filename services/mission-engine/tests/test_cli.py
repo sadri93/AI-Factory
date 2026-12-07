@@ -1,9 +1,22 @@
+import asyncio
 import json
 import subprocess
 from pathlib import Path
+from uuid import UUID
 
 import pytest
+from mission_engine.artifacts import CaptureStatus, LocalArtifactStore
 from mission_engine.contracts import MissionResult, MissionStatus
+from mission_engine.public_web import PublicPage
+from mission_engine_demos import cli
+from mission_engine_demos.context import DemoContext
+from mission_engine_demos.ecommerce.models import (
+    EcommerceMission,
+    EcommerceMissionResult,
+    SiteStatus,
+)
+from mission_engine_demos.ecommerce.scenario import run_ecommerce
+from pydantic import BaseModel, HttpUrl
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 FAKE_SDK = """
@@ -104,6 +117,8 @@ def test_cli_runs_research_and_saves_evidence(
 ) -> None:
     request = json.loads((EXAMPLES / example).read_bytes())
     request["objective"] += f" {suffix}"
+    if exit_code == 0:
+        request["ecommerce"] = None
     if exit_code == 124:
         request["timeout_seconds"] = 2
     mission = tmp_path / "mission.json"
@@ -129,11 +144,22 @@ def test_cli_runs_research_and_saves_evidence(
     assert artifact.parent == output
     assert "fake-test-credential" not in artifact.read_text()
     result = MissionResult.model_validate_json(artifact.read_bytes())
+    assert "ecommerce" not in json.loads(artifact.read_bytes())
     assert result.status == status
     assert result.metrics.search_calls == result.metrics.extraction_calls == 1
     assert result.metrics.sources_usable == result.metrics.candidates == 2
     assert result.sources[0].requested_url == str(result.candidates[0].url)
     assert str(result.sources[0].resolved_url).endswith("#erp")
+    evidence_directory = artifact.with_suffix(".artifacts")
+    bindings = json.loads((evidence_directory / "bindings.json").read_bytes())
+    store = LocalArtifactStore(evidence_directory)
+    trace_id = UUID(bindings["journal"])
+    trace = store.read(trace_id)
+    assert b"web_extract" in trace and b"fake-test-credential" not in trace
+    for index, source in enumerate(result.sources[:2]):
+        captured_id = UUID(bindings["sources"][f"/sources/{index}"])
+        assert store.get(captured_id).parent_id == trace_id
+        assert store.read(captured_id).decode() == source.text
     if request.get("reference_urls"):
         assert result.metrics.sources_failed == 1
         assert result.sources[2].error == "Source unavailable: [REDACTED]"
@@ -169,3 +195,169 @@ def test_cli_persists_missing_credentials(
     result = MissionResult.model_validate_json(next(output.glob("*.json")).read_bytes())
     assert result.status == MissionStatus.FAILED
     assert "OPENROUTER_API_KEY" in result.issues[0].message
+
+
+@pytest.mark.parametrize(("scenario", "expected_code"), [("survey", 0), ("unknown", 2)])
+def test_cli_accepts_an_explicitly_registered_scenario(
+    tmp_path: Path, scenario: str, expected_code: int
+) -> None:
+    class Survey(BaseModel, extra="forbid"):
+        answers: list[str]
+
+    calls: list[list[str]] = []
+
+    async def summarize(mission: Survey, context: DemoContext) -> MissionStatus:
+        assert context.output.is_dir()
+        calls.append(mission.answers)
+        return MissionStatus.SUCCEEDED
+
+    scenarios = cli.demonstration_scenarios()
+    scenarios.register("survey", Survey, summarize)
+    mission = tmp_path / "mission.json"
+    mission.write_text(
+        json.dumps({"scenario": scenario, "answers": ["first"]}), encoding="utf-8"
+    )
+    output = tmp_path / "output"
+    arguments = [str(mission), "--output-dir", str(output)]
+    if expected_code == 0:
+        assert cli.main(arguments, scenarios=scenarios) == expected_code
+        assert calls == [["first"]]
+    else:
+        with pytest.raises(SystemExit) as error:
+            cli.main(arguments, scenarios=scenarios)
+        assert error.value.code == expected_code
+        assert not calls and not output.exists()
+
+
+class ParallelPages:
+    def __init__(self) -> None:
+        self.release = asyncio.Event()
+        self.active = 0
+
+    async def fetch(self, candidate: HttpUrl) -> PublicPage:
+        self.active += 1
+        try:
+            if self.active == 3:
+                self.release.set()
+            await asyncio.wait_for(self.release.wait(), 1)
+            host = candidate.host
+            if host == "shop6.tn":
+                return PublicPage(
+                    candidate, blocked=True, error="robots.txt disallows this URL."
+                )
+            if host == "shop7.tn":
+                return PublicPage(candidate, 200, b"<h1>Catalogue unavailable</h1>")
+            if host == "shop8.tn":
+                return PublicPage(
+                    candidate, 200, b"<h1>Partial content", truncated=True
+                )
+            return PublicPage(
+                candidate,
+                200,
+                b"""
+                <article class="product-miniature">
+                <h2 class="product-title"><a href="/detail/smartphone">Phone &lt;script&gt;</a></h2>
+                <span class="regular-price">649,000 DT</span><span class="price">599,000 DT</span>
+                </article>
+                """,
+            )
+        finally:
+            self.active -= 1
+
+
+FAKE_TOOLS = """
+import json
+
+
+def handle_function_call(name: str, args: dict[str, object], *, enabled_toolsets: list[str]) -> str:
+    assert name == "web_search" and enabled_toolsets == ["search"]
+    assert "Tunisie" in args["query"]
+    return json.dumps({"data": {"web": [
+        {"url": f"https://shop{i}.tn/catalogue", "title": f"Shop {i} Tunisie"}
+        for i in range(1, 9)
+    ] + [
+        {"url": "https://www.shop1.tn/duplicate"},
+        {"url": "https://external.example/catalogue"},
+    ]}})
+"""
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_ecommerce_cli_creates_aligned_terminal_json_and_html_outputs(
+    tmp_path: Path,
+    hermes_checkout: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    explicit: bool,
+) -> None:
+    tools = hermes_checkout / "tools"
+    tools.mkdir()
+    (tools / "__init__.py").touch()
+    (tools / "calls.py").write_text(FAKE_TOOLS, encoding="utf-8")
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    settings = json.loads((EXAMPLES / "ecommerce-tunisie.json").read_bytes())
+    settings["ecommerce"]["concurrency"] = 3
+    if explicit:
+        settings["scenario"] = "ecommerce"
+    mission = tmp_path / "mission.json"
+    mission.write_text(json.dumps(settings), encoding="utf-8")
+    output = tmp_path / "output"
+    pages = ParallelPages()
+
+    async def run_with_pages(
+        mission: EcommerceMission, context: DemoContext
+    ) -> MissionStatus:
+        return await run_ecommerce(mission, context, pages)
+
+    monkeypatch.setattr(cli, "run_ecommerce", run_with_pages)
+    exit_code = cli.main(
+        [
+            str(mission),
+            "--output-dir",
+            str(output),
+            "--hermes-checkout",
+            str(hermes_checkout),
+        ]
+    )
+    assert exit_code == 3
+    artifact = next(output.glob("*.json"))
+    result = EcommerceMissionResult.model_validate_json(artifact.read_bytes())
+    assert result.status == MissionStatus.PARTIAL
+    assert result.ecommerce is not None
+    metrics = result.ecommerce.metrics
+    assert metrics.domains_discovered == metrics.sites_attempted == 8
+    assert (
+        metrics.sites_collected
+        == metrics.promotions_observed
+        == metrics.prices_observed
+        == 5
+    )
+    assert metrics.peak_concurrency == 3
+    assert metrics.sites_blocked == metrics.sites_truncated == 1
+    assert metrics.sites_without_products == 2
+    assert result.metrics.search_calls == len(settings["ecommerce"]["search_queries"])
+    assert result.metrics.usage.estimated_cost_usd == 0.0
+    assert result.metrics.usage.llm_calls == 0
+    assert metrics.web_search_cost_usd is None
+    assert result.ecommerce.sites[5].status == SiteStatus.BLOCKED
+    assert result.ecommerce.sites[0].observed_at
+    evidence_directory = artifact.with_suffix(".artifacts")
+    bindings = json.loads((evidence_directory / "bindings.json").read_bytes())
+    store = LocalArtifactStore(evidence_directory)
+    assert len(bindings["sources"]) == 8
+    observed_id = UUID(bindings["sources"]["/ecommerce/sites/0"])
+    assert b"599,000 DT" in store.read(observed_id)
+    assert (
+        store.get(UUID(bindings["sources"]["/ecommerce/sites/5"])).content_ref is None
+    )
+    no_product = store.get(UUID(bindings["sources"]["/ecommerce/sites/6"]))
+    assert no_product.status == CaptureStatus.CAPTURED
+    assert b"Catalogue unavailable" in store.read(no_product.id)
+    html = artifact.with_suffix(".html").read_text(encoding="utf-8")
+    assert "Phone &lt;script&gt;" in html and "<script>" not in html
+    assert "599.000 TND" in html and "https://shop1.tn/catalogue" in html
+    terminal = capsys.readouterr().out
+    assert (
+        "Phone <script> · 599.000 TND" in terminal
+        and "Sites avec des produits · 5" in terminal
+    )

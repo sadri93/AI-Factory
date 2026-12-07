@@ -15,3 +15,5 @@ Reporter l’implémentation de Fleet Engine jusqu’à ce qu’une limite de pa
 Le parcours initial dépend de la couverture, des quotas et de la latence du backend web utilisé par Hermes. Les extractions partielles et les échecs sont visibles dans le suivi de mission. La conservation durable des passages et des références permet de vérifier et de réutiliser les résultats de la collecte.
 
 L’intégration peut commencer par une exécution locale. Le choix du transport, du backend de stockage et du mécanisme d’indexation sera précisé lors de l’implémentation des composants concernés.
+
+La couche locale d’artefacts conserve les observations avant leur exploitation. Le pipeline pourra consommer ces observations et garder leur provenance dans les étapes suivantes du MVP. [ADR 0006](0006-artefacts-acquisition.md)

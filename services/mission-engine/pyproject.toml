@@ -4,11 +4,19 @@ version = "0.1.0"
 description = "Local mission execution and result persistence for AI Factory."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic>=2,<3"]
+dependencies = [
+    "aiohttp>=3.12,<4",
+    "lxml>=6,<7",
+    "protego>=0.6,<1",
+    "pydantic>=2,<3",
+]
 
 [project.scripts]
-mission-engine = "mission_engine.cli:main"
+mission-engine = "mission_engine_demos.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["mission_engine", "mission_engine_demos"]
