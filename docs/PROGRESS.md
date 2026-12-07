@@ -8,3 +8,7 @@
 | Cadrage du POC Hermes Agent | Documentation officielle étudiée et scénario de recherche défini. L’exécution et la mesure du POC constituent le prochain jalon. [Évaluation et scénario](architecture/README.md#poc-hermes-agent) |
 
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
+
+## Cadrage du MVP Hermes-first
+
+La feuille de route, l’architecture et les responsabilités des composants décrivent le parcours de la mission au rapport sourcé et les conditions de réexamen de Fleet Engine. Les liens internes et les vérifications du monorepo ont été contrôlés. L’exécution du scénario de bout en bout et la collecte de mesures restent à réaliser. [ADR 0002](adr/0002-mvp-hermes-first.md)

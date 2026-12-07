@@ -1,7 +1,5 @@
 # Fleet Engine
 
-Le service recevra des références de sources, récupérera les documents web et en extraira le contenu principal pour `data-pipeline`. [Documentation de Data Pipeline](../data-pipeline/README.md)
-
-La stack prévue combine `asyncio` pour les entrées-sorties concurrentes, `curl-cffi` pour les requêtes HTTP, Trafilatura pour l’extraction et Pydantic pour la validation aux frontières du service.
+Pendant le MVP, les outils natifs de Hermes assurent la recherche web et l’extraction. L’implémentation de Fleet Engine sera étudiée si les mesures mettent en évidence une limite de passage à l’échelle, de coût ou de performance de la collecte. Un éventuel collecteur spécialisé transmettra ses résultats au pipeline par la même interface. [Conditions de réexamen](../../docs/architecture/README.md#conditions-de-réexamen-de-fleet-engine)
 
 Le package `fleet_engine` se trouve sous `src/`. Le répertoire `tests/` contient le test d’import asynchrone. [Commandes d’installation et de vérification](../../README.md)
