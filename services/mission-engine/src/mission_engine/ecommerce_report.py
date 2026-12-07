@@ -1,9 +1,13 @@
 from html import escape
 from pathlib import Path
 
-from mission_engine.contracts import MissionResult
-from mission_engine.ecommerce_models import EcommerceResult, Product, SiteStatus
-from mission_engine.runner import publish_text
+from mission_engine.ecommerce_models import (
+    EcommerceMissionResult,
+    EcommerceResult,
+    Product,
+    SiteStatus,
+)
+from mission_engine.local_files import publish_text
 
 UNKNOWN = "Non renseigné"
 SITE_LABELS = {
@@ -37,7 +41,7 @@ def _cost(value: float | None) -> str:
 
 
 def _statistics(
-    result: MissionResult, collection: EcommerceResult | None
+    result: EcommerceMissionResult, collection: EcommerceResult | None
 ) -> list[tuple[str, str]]:
     usage = result.metrics.usage
     measurements = [
@@ -89,7 +93,7 @@ def _statistics(
     ]
 
 
-def terminal_summary(result: MissionResult) -> str:
+def terminal_summary(result: EcommerceMissionResult) -> str:
     lines = [result.mission.name, f"Statut · {result.status.value}", ""]
     lines.extend(
         f"{label} · {value}" for label, value in _statistics(result, result.ecommerce)
@@ -141,7 +145,7 @@ def _product_row(product: Product) -> str:
     )
 
 
-def html_report(result: MissionResult) -> str:
+def html_report(result: EcommerceMissionResult) -> str:
     name = escape(result.mission.name)
     metadata = "".join(
         f"<dt>{escape(label)}</dt><dd>{escape(value)}</dd>"
@@ -199,5 +203,5 @@ thead {{ background: #e9f2f7; }} blockquote {{ margin: .35rem 0 .65rem; }} summa
 """
 
 
-def save_html(result: MissionResult, directory: Path) -> Path:
+def save_html(result: EcommerceMissionResult, directory: Path) -> Path:
     return publish_text(directory / f"{result.run_id}.html", html_report(result))

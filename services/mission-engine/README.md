@@ -1,6 +1,6 @@
 # Mission Engine
 
-Le moteur exécute une mission de recherche locale, rattache les preuves et les erreurs au rapport, puis persiste le résultat en JSON. Le runner accepte tout runtime qui implémente le protocole asynchrone `Agent`. L’adaptateur fourni utilise les outils web natifs de Hermes pour découvrir les URL et extraire leur contenu. [ADR 0003](../../docs/adr/0003-mission-engine-core.md)
+Le moteur exécute une mission locale, rattache les preuves et les erreurs au rapport, puis persiste le résultat en JSON. Le runner chronomètre une exécution asynchrone et reçoit son résultat typé. Les scénarios locaux de recherche et d’e-commerce composent les capacités et qualifient leurs résultats. L’adaptateur Hermes utilise les outils web natifs. [ADR 0003](../../docs/adr/0003-mission-engine-core.md) · [ADR 0006](../../docs/adr/0006-artefacts-acquisition.md)
 
 ## Exécution
 
@@ -48,6 +48,20 @@ Les preuves proviennent de fiches JSON-LD ou d’éléments HTML de catalogue pr
 Le terminal présente les mesures, l’état de chaque site et jusqu’à trois produits par site. Les fichiers JSON et HTML portant le même identifiant contiennent tous les produits et les preuves retenues. Le HTML est autonome et s’ouvre localement. Les mesures de la mission regroupent la durée totale, les latences par site, le pic de concurrence, les résultats de collecte et la consommation LLM. Le coût de la recherche web reste à `null` quand le backend ne le communique pas.
 
 Le code 3 signale une collecte partielle, par exemple lorsqu’un site refuse l’accès, lorsqu’il manque des données structurées ou lorsque cinq sites exploitables n’ont pas pu être atteints malgré des résultats disponibles. Le code 1 signale l’absence de produits exploitables. Le code 124 signale le dépassement du délai global et conserve les sites qui ont déjà répondu.
+
+## Artefacts et retraitement
+
+Les artefacts sont stockés à côté du rapport, sous `<run_id>.artifacts/<artifact_id>/`. Chaque capture possède un `artifact.json` et, si elle contient des octets, un `content.bin`. La CLI conserve ses commandes, ses formats de rapport et ses codes de retour. Le fichier `bindings.json` associe des chemins dans le rapport, comme `/ecommerce/sites/0` ou `/sources/0`, aux identifiants d’artefact. La clé `journal` identifie la trace Hermes lorsqu’elle existe.
+
+| Champs du contrat v1 | Rôle |
+| --- | --- |
+| `schema_version`, `id`, `parent_id` | Version du contrat, identifiant propre à la capture et lien éventuel vers sa trace source. |
+| `producer`, `requested_ref`, `resolved_ref`, `captured_at` | Origine de la donnée, références demandée et reçue et date UTC de l’observation. |
+| `status`, `error`, `http_status`, `latency_seconds`, `truncated` | État technique et limites de l’acquisition. Le statut HTTP et la latence dépendent de la source. |
+| `media_type`, `encoding`, `normalized_text` | Format et encodage observés et texte normalisé facultatif. Pour Hermes, le texte Markdown restitué est le contenu capturé. |
+| `content_ref`, `content_size`, `content_sha256`, `redacted` | Référence relative, taille et empreinte des octets stockés après masquage, avec indication d’un masquage à l’écriture. Les trois premiers champs sont nuls pour une capture sans contenu. |
+
+`LocalArtifactStore.get()` relit un manifeste par identifiant et `read()` vérifie la taille et le SHA-256 avant de livrer les octets. Un consommateur qui appelle `extract_products(artifact, store)` peut retraiter la page sans contacter son site. Le contenu est immuable via cette interface. Les preuves dérivées conservent l’identifiant et le localisateur dans cette capture. Le client HTTP n’utilise aucun compte et les captures écartent les en-têtes et l’environnement d’authentification. Les valeurs d’authentification reconnues sont masquées. Le HTML est traité comme donnée et reste dans le fichier de contenu, à part du rapport HTML.
 
 ## Vérification
 

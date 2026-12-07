@@ -1,76 +1,56 @@
-import os
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 from time import monotonic
-from typing import Protocol
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from mission_engine.contracts import (
-    AgentResult,
-    Issue,
-    Metrics,
-    Mission,
-    MissionResult,
-    MissionStatus,
-    Termination,
-)
-from mission_engine.ecommerce_models import MIN_SITES
+from mission_engine.contracts import Issue, MissionStatus, Termination
 
 
-class Agent(Protocol):
+@dataclass(frozen=True)
+class Outcome[T]:
+    termination: Termination
+    status: MissionStatus
+    value: T | None = None
+    issues: list[Issue] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Run[T]:
+    id: UUID
+    runtime: str
+    started_at: datetime
+    finished_at: datetime
+    duration_seconds: float
+    outcome: Outcome[T]
+
     @property
-    def name(self) -> str: ...
-
-    async def execute(self, mission: Mission) -> AgentResult:
-        """Bound execution by the mission deadline and return any available evidence."""
-        ...
-
-
-def _status(result: AgentResult, usable_count: int) -> MissionStatus:
-    if result.termination == Termination.TIMED_OUT:
-        return MissionStatus.TIMED_OUT
-    if result.ecommerce is not None:
-        metrics = result.ecommerce.metrics
-        if not metrics.sites_collected:
-            return MissionStatus.FAILED
-        if (
-            result.termination == Termination.FAILED
-            or result.issues
-            or metrics.sites_collected < MIN_SITES
-            or metrics.sites_collected < metrics.sites_selected
-            or metrics.sites_truncated
-        ):
-            return MissionStatus.PARTIAL
-        return MissionStatus.SUCCEEDED
-    if not usable_count:
-        return MissionStatus.FAILED
-    if (
-        result.termination == Termination.FAILED
-        or result.issues
-        or not result.report
-        or usable_count < len(result.sources)
-    ):
-        return MissionStatus.PARTIAL
-    return MissionStatus.SUCCEEDED
+    def status(self) -> MissionStatus:
+        if self.outcome.termination == Termination.TIMED_OUT:
+            return MissionStatus.TIMED_OUT
+        return self.outcome.status
 
 
-async def run_mission(mission: Mission, agent: Agent) -> MissionResult:
+async def run_mission[T](
+    runtime: str, execute: Callable[[UUID], Awaitable[Outcome[T]]]
+) -> Run[T]:
     run_id = uuid4()
     started_at = datetime.now(UTC)
     start = monotonic()
     try:
-        result = await agent.execute(mission)
+        outcome = await execute(run_id)
     except TimeoutError:
-        result = AgentResult(
-            termination=Termination.TIMED_OUT,
+        outcome = Outcome(
+            Termination.TIMED_OUT,
+            MissionStatus.TIMED_OUT,
             issues=[
                 Issue(stage="runtime", message="The mission deadline was exceeded.")
             ],
         )
     except Exception as error:
-        result = AgentResult(
-            termination=Termination.FAILED,
+        outcome = Outcome(
+            Termination.FAILED,
+            MissionStatus.FAILED,
             issues=[
                 Issue(
                     stage="runtime",
@@ -78,62 +58,11 @@ async def run_mission(mission: Mission, agent: Agent) -> MissionResult:
                 )
             ],
         )
-    duration = monotonic() - start
-    available = [source for source in result.sources if source.usable]
-    issues = list(result.issues)
-    if result.termination == Termination.COMPLETED and result.ecommerce is None:
-        if not available:
-            issues.append(
-                Issue(stage="extraction", message="The run returned no usable sources.")
-            )
-        elif not result.report:
-            issues.append(Issue(stage="report", message="The run returned no report."))
-    return MissionResult(
-        run_id=run_id,
-        mission=mission,
-        runtime=agent.name,
-        status=_status(result, len(available)),
+    return Run(
+        id=run_id,
+        runtime=runtime,
         started_at=started_at,
         finished_at=datetime.now(UTC),
-        report=result.report,
-        candidates=result.candidates,
-        sources=result.sources,
-        issues=issues,
-        ecommerce=result.ecommerce,
-        metrics=Metrics(
-            duration_seconds=round(duration, 3),
-            search_calls=result.search_calls,
-            extraction_calls=result.extraction_calls,
-            candidates=len(result.candidates),
-            sources_requested=len(result.sources),
-            sources_usable=len(available),
-            sources_failed=len(result.sources) - len(available),
-            sources_truncated=sum(source.truncated for source in available),
-            usage=result.usage,
-        ),
-    )
-
-
-def publish_text(destination: Path, text: str) -> Path:
-    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=destination.parent, delete=False) as temporary:
-        pending = Path(temporary.name)
-        try:
-            temporary.write(text.encode())
-            temporary.close()
-            os.replace(pending, destination)
-        finally:
-            pending.unlink(missing_ok=True)
-    return destination
-
-
-def save_result(result: MissionResult, directory: Path) -> Path:
-    exclude = (
-        None
-        if result.mission.ecommerce
-        else {"ecommerce": True, "mission": {"ecommerce"}}
-    )
-    return publish_text(
-        directory / f"{result.run_id}.json",
-        result.model_dump_json(indent=2, exclude=exclude) + "\n",
+        duration_seconds=round(monotonic() - start, 3),
+        outcome=outcome,
     )

@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from mission_engine.product_data import extract_products
+from mission_engine.product_data import _extract_html
 from pydantic import HttpUrl
 
 PAGE = HttpUrl("https://store.tn/smartphones")
@@ -20,7 +20,7 @@ def test_extracts_a_bounded_partial_page_from_complete_json_ld() -> None:
         SCHEMA_PRODUCT
         + b'<script type="application/ld+json">{"@type":"Product","price":'
     )
-    (product,) = extract_products(body, PAGE, truncated=True)
+    (product,) = _extract_html(body, PAGE, truncated=True)
     assert product.price == Decimal("549.900")
     assert product.sku == "A1" and product.currency == "TND"
     assert product.promotion and product.promotion.original_price == Decimal("699")
@@ -43,7 +43,7 @@ def test_catalogue_keeps_a_product_missing_price_and_uses_explicit_sale_prices()
       </article>
     </article>
     """.encode()
-    first, second = extract_products(body, PAGE, encoding="utf-8")
+    first, second = _extract_html(body, PAGE, encoding="utf-8")
     assert first.name == "Téléphone & câble"
     assert first.url == HttpUrl("https://store.tn/detail/phone")
     assert first.price == Decimal("1100") and first.currency == "TND"
@@ -56,7 +56,7 @@ def test_a_partial_catalogue_cannot_turn_cut_text_into_a_price() -> None:
     <article class="product-miniature"><h2 class="product-title"><a href="/phone">Phone</a></h2>
     <span class="price">59
     """
-    assert extract_products(cut_card, PAGE, truncated=True) == []
+    assert _extract_html(cut_card, PAGE, truncated=True) == []
 
 
 def test_explicit_main_product_price_takes_priority_over_metadata() -> None:
@@ -69,7 +69,7 @@ def test_explicit_main_product_price_takes_priority_over_metadata() -> None:
     </main>
     """
     )
-    (product,) = extract_products(body, PAGE)
+    (product,) = _extract_html(body, PAGE)
     assert product.price == Decimal("600")
     assert product.promotion and product.promotion.original_price == Decimal("700")
     assert [ev.observed for ev in product.evidence if ev.field == "price"] == [

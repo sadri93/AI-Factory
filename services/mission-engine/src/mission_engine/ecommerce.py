@@ -1,30 +1,38 @@
 import asyncio
 from collections import Counter
-from datetime import UTC, datetime
+from dataclasses import dataclass
 from time import monotonic
 from typing import Protocol
 
 from aiohttp import ClientSession, ClientTimeout, DummyCookieJar, TCPConnector
 from pydantic import HttpUrl
 
-from mission_engine.contracts import AgentResult, Candidate, Issue, Mission, Termination
+from mission_engine.acquisition import PageFetcher, acquire_page
+from mission_engine.artifacts import Artifact, ArtifactStore, CaptureStatus
+from mission_engine.contracts import (
+    AgentResult,
+    Candidate,
+    Issue,
+    MissionStatus,
+    Termination,
+)
 from mission_engine.ecommerce_models import (
     MIN_SITES,
     CollectionMetrics,
+    EcommerceMission,
     EcommerceResult,
-    EcommerceSettings,
     SiteResult,
     SiteStatus,
 )
+from mission_engine.ecommerce_scope import product_path, store_domain
 from mission_engine.product_data import extract_products
+from mission_engine.public_urls import is_public_url
 from mission_engine.public_web import (
     USER_AGENT,
     PublicOnlyResolver,
-    PublicPage,
     PublicWeb,
-    product_path,
-    store_domain,
 )
+from mission_engine.runner import Outcome
 
 SITE_DEADLINE = 20
 NON_STORE_TITLES = (
@@ -36,11 +44,21 @@ NON_STORE_TITLES = (
 
 
 class Discovery(Protocol):
-    async def discover(self, mission: Mission) -> AgentResult: ...
+    async def discover(
+        self, mission: EcommerceMission, *, prompt: str, queries: tuple[str, ...]
+    ) -> AgentResult: ...
 
 
-class SiteFetcher(Protocol):
-    async def fetch(self, candidate: HttpUrl) -> PublicPage: ...
+def _discovery_prompt(mission: EcommerceMission) -> str:
+    return (
+        "Use web_search to discover public retail product pages for the objective below. "
+        "Search with three distinct concrete product terms, requesting 12 results at a time "
+        "to find at least ten different Tunisian .tn stores. Prefer product detail pages and "
+        "retailer category pages showing the requested products. Skip home pages, rental "
+        "offers, comparison sites, news, ads, directories and login pages. "
+        "Use search only. End with a short summary of the discovery.\n\n"
+        f"Objective: {mission.objective}"
+    )
 
 
 def _store_candidates(candidates: list[Candidate]) -> dict[str, HttpUrl]:
@@ -49,6 +67,7 @@ def _store_candidates(candidates: list[Candidate]) -> dict[str, HttpUrl]:
         domain = store_domain(candidate.url)
         if (
             domain
+            and is_public_url(candidate.url)
             and product_path(candidate.url)
             and not any(term in candidate.title.casefold() for term in NON_STORE_TITLES)
         ):
@@ -84,43 +103,36 @@ def _measurements(
     )
 
 
-async def _collect_site(site: str, url: HttpUrl, fetcher: SiteFetcher) -> SiteResult:
+async def _collect_site(
+    site: str,
+    url: HttpUrl,
+    fetcher: PageFetcher,
+    store: ArtifactStore,
+    captures: dict[str, Artifact],
+) -> SiteResult:
     started = monotonic()
     try:
-        async with asyncio.timeout(SITE_DEADLINE):
-            page = await fetcher.fetch(url)
-    except TimeoutError:
-        return SiteResult(
-            site=site,
-            requested_url=url,
-            status=SiteStatus.TIMED_OUT,
-            latency_seconds=round(monotonic() - started, 3),
-            error="The site deadline was exceeded.",
-        )
+        artifact = await acquire_page(url, fetcher, store, SITE_DEADLINE)
     except Exception as error:
         return SiteResult(
             site=site,
             requested_url=url,
             status=SiteStatus.FAILED,
             latency_seconds=round(monotonic() - started, 3),
-            error=f"Public collection failed ({type(error).__name__}).",
+            error=f"Could not persist the captured page ({type(error).__name__}).",
         )
-    observed_at = datetime.now(UTC) if page.status == 200 and not page.error else None
-    error = page.error
+    captures[site] = artifact
+    captured = artifact.status == CaptureStatus.CAPTURED
+    observed_at = artifact.captured_at if captured else None
+    error = artifact.error
     products = []
-    if observed_at:
+    if captured:
         try:
-            products = await asyncio.to_thread(
-                extract_products,
-                page.body,
-                page.url,
-                truncated=page.truncated,
-                encoding=page.encoding,
-            )
+            products = await asyncio.to_thread(extract_products, artifact, store)
         except Exception as failure:
             error = f"Product extraction failed ({type(failure).__name__})."
-    if page.blocked:
-        status = SiteStatus.BLOCKED
+    if not captured:
+        status = SiteStatus(artifact.status.value)
     elif error:
         status = SiteStatus.FAILED
     elif products:
@@ -131,20 +143,22 @@ async def _collect_site(site: str, url: HttpUrl, fetcher: SiteFetcher) -> SiteRe
     return SiteResult(
         site=site,
         requested_url=url,
-        resolved_url=page.url,
+        resolved_url=HttpUrl(artifact.resolved_ref) if artifact.resolved_ref else None,
         status=status,
-        http_status=page.status,
+        http_status=artifact.http_status,
         observed_at=observed_at,
-        truncated=page.truncated,
+        truncated=artifact.truncated,
         latency_seconds=round(monotonic() - started, 3),
         products=products,
         error=error,
+        artifact_id=artifact.id,
     )
 
 
 async def _collect_sites(
     stores: list[tuple[str, HttpUrl]],
-    fetcher: SiteFetcher,
+    fetcher: PageFetcher,
+    store: ArtifactStore,
     concurrency: int,
     remaining: float,
 ) -> tuple[list[SiteResult], int, bool]:
@@ -152,6 +166,7 @@ async def _collect_sites(
         return [], 0, False
     semaphore = asyncio.Semaphore(concurrency)
     started: dict[str, float] = {}
+    captures: dict[str, Artifact] = {}
     active = peak = 0
 
     async def collect(site: str, url: HttpUrl) -> SiteResult:
@@ -161,7 +176,7 @@ async def _collect_sites(
             active += 1
             peak = max(active, peak)
             try:
-                return await _collect_site(site, url, fetcher)
+                return await _collect_site(site, url, fetcher, store, captures)
             finally:
                 active -= 1
 
@@ -190,6 +205,7 @@ async def _collect_sites(
                     status=SiteStatus.TIMED_OUT,
                     latency_seconds=latency,
                     error="The mission deadline was exceeded.",
+                    artifact_id=captures[site].id if site in captures else None,
                 )
             )
         return results, peak, bool(pending) or not tasks
@@ -200,21 +216,33 @@ async def _collect_sites(
         await asyncio.gather(*tasks.values(), return_exceptions=True)
 
 
-class EcommerceAgent:
+@dataclass(frozen=True)
+class EcommerceExecution:
+    discovery: AgentResult
+    collection: EcommerceResult
+
+
+class EcommerceWorkflow:
     name = "hermes+public-web"
 
     def __init__(
-        self, discovery: Discovery, fetcher: SiteFetcher | None = None
+        self,
+        discovery: Discovery,
+        store: ArtifactStore,
+        fetcher: PageFetcher | None = None,
     ) -> None:
         self.discovery = discovery
+        self.store = store
         self.fetcher = fetcher
 
-    async def execute(self, mission: Mission) -> AgentResult:
-        settings = mission.ecommerce or EcommerceSettings()
+    async def execute(self, mission: EcommerceMission) -> Outcome[EcommerceExecution]:
+        settings = mission.ecommerce
         started = monotonic()
         discovery_budget = max(1, mission.timeout_seconds * 2 // 3)
         discovery = await self.discovery.discover(
-            mission.model_copy(update={"timeout_seconds": discovery_budget})
+            mission.model_copy(update={"timeout_seconds": discovery_budget}),
+            prompt=_discovery_prompt(mission),
+            queries=settings.search_queries,
         )
         discovery_seconds = monotonic() - started
         stores = _store_candidates(discovery.candidates)
@@ -222,7 +250,7 @@ class EcommerceAgent:
         remaining = mission.timeout_seconds - discovery_seconds
         if self.fetcher is not None:
             sites, peak, timed_out = await _collect_sites(
-                selected, self.fetcher, settings.concurrency, remaining
+                selected, self.fetcher, self.store, settings.concurrency, remaining
             )
         else:
             async with ClientSession(
@@ -236,7 +264,10 @@ class EcommerceAgent:
             ) as session:
                 sites, peak, timed_out = await _collect_sites(
                     selected,
-                    PublicWeb(session),
+                    PublicWeb(
+                        session, scope_key=store_domain, allows_page=product_path
+                    ),
+                    self.store,
                     settings.concurrency,
                     mission.timeout_seconds - (monotonic() - started),
                 )
@@ -244,20 +275,39 @@ class EcommerceAgent:
         metrics = _measurements(
             sites, len(stores), discovery_seconds, collection_seconds, peak
         )
+        issues = list(discovery.issues)
+        termination = discovery.termination
         if metrics.sites_collected < MIN_SITES:
-            discovery.issues.append(
+            issues.append(
                 Issue(
                     stage="extraction",
                     message=f"Collected product evidence from {metrics.sites_collected} of {MIN_SITES} required sites.",
                 )
             )
         if timed_out or (remaining <= 0 and not sites):
-            discovery.termination = Termination.TIMED_OUT
-            discovery.issues.append(
+            termination = Termination.TIMED_OUT
+            issues.append(
                 Issue(stage="runtime", message="The mission deadline was exceeded.")
             )
-        elif discovery.termination == Termination.TIMED_OUT:
-            discovery.termination = Termination.FAILED
-        discovery.report = None
-        discovery.ecommerce = EcommerceResult(sites=sites, metrics=metrics)
-        return discovery
+        elif termination == Termination.TIMED_OUT:
+            termination = Termination.FAILED
+
+        if not metrics.sites_collected:
+            status = MissionStatus.FAILED
+        elif (
+            termination == Termination.FAILED
+            or issues
+            or metrics.sites_collected < metrics.sites_selected
+            or metrics.sites_truncated
+        ):
+            status = MissionStatus.PARTIAL
+        else:
+            status = MissionStatus.SUCCEEDED
+        return Outcome(
+            termination,
+            status,
+            EcommerceExecution(
+                discovery, EcommerceResult(sites=sites, metrics=metrics)
+            ),
+            issues,
+        )

@@ -8,7 +8,7 @@ Le POC a vérifié la recherche, l’extraction et la délégation à partir de 
 
 Définir les contrats Pydantic dans `mission-engine` et un protocole `Agent` asynchrone entre le runner et le runtime. Utiliser l’interface officielle `AIAgent.run_conversation()` et le callback de fin d’outil de Hermes pour récupérer les preuves et le bilan d’un seul tour utilisateur. Lancer l’adaptateur dans le Python de Hermes avec le lanceur de sa copie source. Le workspace AI Factory conserve Python 3.12 et uv. [Interface Python de Hermes](https://hermes-agent.nousresearch.com/docs/guides/python-library)
 
-Chaque exécution dispose d’un profil Hermes temporaire et expose les outils web. Le callback écrit les résultats achevés dans un journal JSONL borné à 1 Mio. Au dépassement de la durée murale, l’adaptateur arrête le groupe de processus et relit les événements déjà écrits. Le runner qualifie le résultat et la CLI publie un fichier JSON versionné par exécution, avec les preuves, les erreurs et les métriques recueillies.
+Chaque exécution dispose d’un profil Hermes temporaire et expose les outils web. Le callback écrit les résultats achevés dans un journal JSONL borné à 1 Mio. Au dépassement de la durée murale, l’adaptateur arrête le groupe de processus et relit les événements déjà écrits. Il archive le journal masqué disponible et les extraits avant de fermer le profil. Le runner suit l’exécution technique et le scénario qualifie la suffisance des résultats. La CLI conserve le rapport JSON versionné et publie à côté les artefacts correspondants. [ADR 0006](0006-artefacts-acquisition.md)
 
 ## Conséquences
 

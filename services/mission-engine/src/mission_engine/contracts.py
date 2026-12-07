@@ -11,10 +11,7 @@ from pydantic import (
     Field,
     HttpUrl,
     StringConstraints,
-    model_validator,
 )
-
-from mission_engine.ecommerce_models import EcommerceResult, EcommerceSettings
 
 type NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -27,13 +24,6 @@ class Mission(BaseModel, extra="forbid"):
     timeout_seconds: int = Field(default=120, ge=1, le=600, strict=True)
     max_turns: int = Field(default=6, ge=1, le=12, strict=True)
     max_output_tokens: int = Field(default=2048, ge=256, le=4096, strict=True)
-    ecommerce: EcommerceSettings | None = None
-
-    @model_validator(mode="after")
-    def check_discovery_only(self) -> Mission:
-        if self.ecommerce is not None and self.reference_urls:
-            raise ValueError("An e-commerce mission discovers its own URLs.")
-        return self
 
 
 class Candidate(BaseModel):
@@ -48,6 +38,7 @@ class Source(BaseModel):
     text: str = ""
     truncated: bool = False
     error: str | None = None
+    artifact_id: UUID | None = Field(default=None, exclude=True)
 
     @property
     def usable(self) -> bool:
@@ -89,7 +80,8 @@ class AgentResult(BaseModel):
     search_calls: int = Field(default=0, ge=0)
     extraction_calls: int = Field(default=0, ge=0)
     usage: Usage = Field(default_factory=Usage)
-    ecommerce: EcommerceResult | None = None
+    trace_artifact_id: UUID | None = Field(default=None, exclude=True)
+    trace_truncated: bool = Field(default=False, exclude=True)
 
 
 class MissionStatus(StrEnum):
@@ -124,4 +116,3 @@ class MissionResult(BaseModel):
     sources: list[Source]
     issues: list[Issue]
     metrics: Metrics
-    ecommerce: EcommerceResult | None = None

@@ -5,11 +5,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from mission_engine.contracts import Mission, MissionStatus
-from mission_engine.ecommerce import EcommerceAgent
-from mission_engine.ecommerce_report import save_html, terminal_summary
+from mission_engine.contracts import MissionStatus
 from mission_engine.hermes import DEFAULT_MODEL, HermesAgent
-from mission_engine.runner import Agent, run_mission, save_result
+from mission_engine.scenarios import load_mission, run_scenario
 
 EXIT_CODES = {
     MissionStatus.SUCCEEDED: 0,
@@ -32,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--route", help="OpenRouter inference provider to allow")
     args = parser.parse_args(argv)
     try:
-        mission = Mission.model_validate_json(args.mission.read_bytes())
+        mission = load_mission(args.mission.read_bytes())
     except OSError as error:
         parser.error(f"Cannot read the mission file: {error.strerror}.")
     except ValidationError as error:
@@ -42,19 +40,12 @@ def main(argv: list[str] | None = None) -> int:
         ]
         parser.error(f"Invalid mission JSON: {', '.join(details)}.")
     try:
+        args.output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         hermes = HermesAgent(args.hermes_checkout, args.model, args.route)
-        agent: Agent = EcommerceAgent(hermes) if mission.ecommerce else hermes
-        outcome = asyncio.run(run_mission(mission, agent))
-        destination = save_result(outcome, args.output_dir)
-        if mission.ecommerce:
-            html = save_html(outcome, args.output_dir)
-            print(terminal_summary(outcome))
-            print(f"\nJSON · {destination}\nHTML · {html}")
+        status = asyncio.run(run_scenario(mission, hermes, args.output_dir))
     except OSError as error:
         print(
             f"Could not persist the mission result: {error.strerror}.", file=sys.stderr
         )
         return 1
-    if not mission.ecommerce:
-        print(f"{outcome.status.value}\t{destination}")
-    return EXIT_CODES[outcome.status]
+    return EXIT_CODES[status]

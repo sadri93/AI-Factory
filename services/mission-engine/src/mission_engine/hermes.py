@@ -4,13 +4,15 @@ import os
 import signal
 from contextlib import suppress
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
 from pydantic import BaseModel, Field, HttpUrl, TypeAdapter, ValidationError
 
-from mission_engine._hermes_worker import JOURNAL_LIMIT, KEY_NAMES
+from mission_engine._hermes_worker import JOURNAL_LIMIT
+from mission_engine.artifacts import ArtifactStore, Capture, CaptureStatus
 from mission_engine.contracts import (
     AgentResult,
     Candidate,
@@ -20,6 +22,7 @@ from mission_engine.contracts import (
     Termination,
     Usage,
 )
+from mission_engine.redaction import KEY_NAMES, redact_text
 
 DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 ENVIRONMENT = (
@@ -109,18 +112,6 @@ def _prompt(mission: Mission) -> str:
         f"Reference URLs: {references}\n"
         "Include every listed reference in that same web_extract batch, even when it "
         "looks unavailable. Pass the literal URL to the tool and record the result."
-    )
-
-
-def _discovery_prompt(mission: Mission) -> str:
-    return (
-        "Use web_search to discover public retail product pages for the objective below. "
-        "Search with three distinct concrete product terms, requesting 12 results at a time "
-        "to find at least ten different Tunisian .tn stores. Prefer product detail pages and "
-        "retailer category pages showing the requested products. Skip home pages, rental "
-        "offers, comparison sites, news, ads, directories and login pages. "
-        "Use search only. End with a short summary of the discovery.\n\n"
-        f"Objective: {mission.objective}"
     )
 
 
@@ -239,6 +230,51 @@ def _check_provenance(mission: Mission, result: AgentResult) -> None:
             )
 
 
+def _archive_captures(
+    store: ArtifactStore, directory: Path, result: AgentResult
+) -> None:
+    journal = directory / "tools.jsonl"
+    if not journal.is_file():
+        return
+    captured_at = datetime.fromtimestamp(journal.stat().st_mtime, UTC)
+    with journal.open("rb") as trace_file:
+        trace_bytes = trace_file.read(JOURNAL_LIMIT)
+    trace = store.save(
+        Capture(
+            producer="hermes",
+            requested_ref="tools.jsonl",
+            captured_at=captured_at,
+            status=CaptureStatus.CAPTURED,
+            media_type="application/x-ndjson",
+            encoding="utf-8",
+            truncated=result.trace_truncated,
+        ),
+        trace_bytes,
+    )
+    result.trace_artifact_id = trace.id
+    for source in result.sources:
+        artifact = store.save(
+            Capture(
+                producer="hermes.web_extract",
+                requested_ref=source.requested_url,
+                resolved_ref=str(source.resolved_url)
+                if source.resolved_url is not None
+                else None,
+                captured_at=captured_at,
+                status=CaptureStatus.CAPTURED
+                if source.usable
+                else CaptureStatus.FAILED,
+                media_type="text/markdown" if source.text else None,
+                encoding="utf-8" if source.text else None,
+                truncated=source.truncated,
+                error=source.error,
+                parent_id=trace.id,
+            ),
+            source.text.encode() if source.text else None,
+        )
+        source.artifact_id = artifact.id
+
+
 async def _run_worker(
     checkout: Path, directory: Path, deadline_seconds: int
 ) -> int | None:
@@ -274,16 +310,16 @@ class HermesAgent:
     checkout: Path
     model: str = DEFAULT_MODEL
     route: str | None = None
+    store: ArtifactStore | None = None
     name = "hermes"
 
     async def execute(self, mission: Mission) -> AgentResult:
         return await self._execute(mission, _prompt(mission))
 
-    async def discover(self, mission: Mission) -> AgentResult:
-        queries = mission.ecommerce.search_queries if mission.ecommerce else ()
-        return await self._execute(
-            mission, _discovery_prompt(mission), search_only=True, queries=queries
-        )
+    async def discover(
+        self, mission: Mission, *, prompt: str, queries: tuple[str, ...]
+    ) -> AgentResult:
+        return await self._execute(mission, prompt, search_only=True, queries=queries)
 
     async def _execute(
         self,
@@ -317,9 +353,9 @@ class HermesAgent:
                         "max_turns": mission.max_turns,
                         "max_output_tokens": mission.max_output_tokens,
                         "timeout_seconds": mission.timeout_seconds,
-                        "prompt": prompt,
+                        "prompt": redact_text(prompt),
                         "search_only": search_only,
-                        "queries": queries,
+                        "queries": [redact_text(query) for query in queries],
                     }
                 ),
                 encoding="utf-8",
@@ -350,6 +386,18 @@ class HermesAgent:
                     reasoning_tokens=0,
                     estimated_cost_usd=0,
                 )
+            if self.store is not None:
+                try:
+                    await asyncio.to_thread(
+                        _archive_captures, self.store, directory, result
+                    )
+                except OSError as error:
+                    result.issues.append(
+                        Issue(
+                            stage="runtime",
+                            message=f"Could not persist Hermes evidence ({type(error).__name__}).",
+                        )
+                    )
             return result
 
     def _collect(
@@ -362,6 +410,7 @@ class HermesAgent:
         _check_provenance(mission, result)
         if code is None:
             result.termination = Termination.TIMED_OUT
+            result.trace_truncated = True
             result.issues.append(
                 Issue(
                     stage="runtime",
@@ -401,6 +450,7 @@ class HermesAgent:
                 )
             )
         if summary.journal_full:
+            result.trace_truncated = True
             result.issues.append(
                 Issue(
                     stage="runtime",

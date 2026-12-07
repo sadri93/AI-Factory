@@ -1,4 +1,5 @@
 import pytest
+from mission_engine.ecommerce_scope import product_path, store_domain
 from mission_engine.public_web import PublicWeb, Response
 from pydantic import HttpUrl
 
@@ -9,6 +10,8 @@ ROBOTS_OPEN = Response(200, "text/plain", body=b"User-agent: *\nAllow: /\n")
 
 class ScriptedWeb(PublicWeb):
     def __init__(self, responses: dict[str, Response]) -> None:
+        self.scope_key = store_domain
+        self.allows_page = product_path
         self.responses = responses
         self.requests: list[str] = []
 
@@ -58,6 +61,17 @@ async def test_redirect_to_another_store_or_login_is_not_followed(
     page = await client.fetch(HttpUrl(PRODUCT))
     assert page.blocked
     assert client.requests == [ROBOTS, PRODUCT]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "suffix", ["?access_token=secret", "?X-Amz-Signature=secret", "?api_key=secret"]
+)
+async def test_authentication_urls_are_rejected_before_any_request(suffix: str) -> None:
+    client = ScriptedWeb({})
+    page = await client.fetch(HttpUrl(PRODUCT + suffix))
+    assert page.blocked
+    assert client.requests == []
 
 
 @pytest.mark.asyncio

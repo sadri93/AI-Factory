@@ -3,15 +3,16 @@
 import json
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from threading import Lock
 
 JOURNAL_LIMIT = 1024 * 1024
-KEY_NAMES = ("OPENROUTER_API_KEY", "FIRECRAWL_API_KEY")
 
 
 class ToolJournal:
-    def __init__(self) -> None:
+    def __init__(self, redact: Callable[[str], str]) -> None:
+        self.redact = redact
         self.size = 0
         self.full = False
         self.lock = Lock()
@@ -22,7 +23,17 @@ class ToolJournal:
         if name not in ("web_search", "web_extract"):
             return
         record = (
-            encode({"name": name, "arguments": arguments, "output": output}) + b"\n"
+            self.redact(
+                json.dumps(
+                    {
+                        "name": name,
+                        "arguments": arguments,
+                        "output": self.redact(output),
+                    },
+                    ensure_ascii=False,
+                )
+            ).encode("utf-8", errors="replace")
+            + b"\n"
         )
         with self.lock:
             if self.size + len(record) > JOURNAL_LIMIT:
@@ -31,14 +42,6 @@ class ToolJournal:
             with Path("tools.jsonl").open("ab") as journal:
                 journal.write(record)
             self.size += len(record)
-
-
-def encode(value: dict[str, object]) -> bytes:
-    text = json.dumps(value, ensure_ascii=False)
-    for name in KEY_NAMES:
-        if secret := os.environ.get(name):
-            text = text.replace(secret, "[REDACTED]")
-    return text.encode("utf-8", errors="replace")
 
 
 def execute(request: dict[str, object], journal: ToolJournal) -> dict[str, object]:
@@ -114,15 +117,27 @@ def execute(request: dict[str, object], journal: ToolJournal) -> dict[str, objec
 def main() -> None:
     os.environ["HERMES_HOME"] = str(Path.cwd())
     sys.path.insert(0, sys.argv[1])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from mission_engine.redaction import redact_text
+
     try:
-        summary = execute(json.loads(Path("request.json").read_bytes()), ToolJournal())
+        summary = execute(
+            json.loads(Path("request.json").read_bytes()), ToolJournal(redact_text)
+        )
     except Exception as error:
         summary = {
             "completed": False,
             "error": f"{type(error).__name__}: {error}"[:2000],
         }
     outcome = Path("outcome.tmp")
-    outcome.write_bytes(encode(summary))
+    for field in ("report", "error"):
+        if isinstance(value := summary.get(field), str):
+            summary[field] = redact_text(value)
+    outcome.write_bytes(
+        redact_text(json.dumps(summary, ensure_ascii=False)).encode(
+            "utf-8", errors="replace"
+        )
+    )
     outcome.replace("outcome.json")
 
 

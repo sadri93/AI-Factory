@@ -1,8 +1,20 @@
+from __future__ import annotations
+
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal
+from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, Field, HttpUrl, StringConstraints
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    Field,
+    HttpUrl,
+    StringConstraints,
+    model_validator,
+)
+
+from mission_engine.contracts import Mission, MissionResult
 
 MIN_SITES = 5
 type EvidenceField = Literal[
@@ -21,10 +33,21 @@ class EcommerceSettings(BaseModel, extra="forbid"):
     ] = Field(default=(), max_length=5)
 
 
+class EcommerceMission(Mission):
+    ecommerce: EcommerceSettings
+
+    @model_validator(mode="after")
+    def check_discovery_only(self) -> EcommerceMission:
+        if self.reference_urls:
+            raise ValueError("An e-commerce mission discovers its own URLs.")
+        return self
+
+
 class Evidence(BaseModel):
     field: EvidenceField
     locator: str
     observed: str
+    artifact_id: UUID | None = Field(default=None, exclude=True)
 
 
 class Promotion(BaseModel):
@@ -61,6 +84,7 @@ class SiteResult(BaseModel):
     truncated: bool = False
     products: list[Product] = Field(default_factory=list)
     error: str | None = None
+    artifact_id: UUID | None = Field(default=None, exclude=True)
 
 
 class CollectionMetrics(BaseModel):
@@ -85,3 +109,8 @@ class CollectionMetrics(BaseModel):
 class EcommerceResult(BaseModel):
     sites: list[SiteResult]
     metrics: CollectionMetrics
+
+
+class EcommerceMissionResult(MissionResult):
+    mission: EcommerceMission
+    ecommerce: EcommerceResult | None = None

@@ -1,9 +1,10 @@
 import asyncio
 import socket
+from collections.abc import Callable
 from dataclasses import dataclass
 from ipaddress import ip_address
 from time import monotonic
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from aiohttp import ClientError, ClientSession
 from aiohttp.abc import ResolveResult
@@ -11,42 +12,13 @@ from aiohttp.resolver import ThreadedResolver
 from protego import Protego
 from pydantic import HttpUrl, ValidationError
 
+from mission_engine.public_urls import is_public_url
+
 USER_AGENT = "AIFactory"
 PAGE_LIMIT = 2 * 1024 * 1024
 ROBOTS_LIMIT = 512 * 1024
 REDIRECTS = {301, 302, 303, 307, 308}
 DENIED = {401, 403, 407, 429, 451}
-RESTRICTED_PATHS = {
-    "account",
-    "cart",
-    "checkout",
-    "connexion",
-    "login",
-    "mon-compte",
-    "panier",
-}
-
-
-def store_domain(url: HttpUrl) -> str | None:
-    labels = (url.host or "").lower().rstrip(".").split(".")
-    default_port = 443 if url.scheme == "https" else 80
-    if (
-        len(labels) < 2
-        or labels[-1] != "tn"
-        or url.username is not None
-        or url.password is not None
-        or url.port != default_port
-    ):
-        return None
-    suffix = ".".join(labels[-2:])
-    if suffix in {"com.tn", "net.tn", "org.tn"}:
-        return ".".join(labels[-3:]) if len(labels) >= 3 else None
-    return suffix
-
-
-def product_path(url: HttpUrl) -> bool:
-    segments = set(unquote(url.path or "").lower().split("/")) - {""}
-    return bool(segments) and not (segments & RESTRICTED_PATHS)
 
 
 class PublicOnlyResolver(ThreadedResolver):
@@ -84,25 +56,37 @@ class PublicPage:
     blocked: bool = False
     error: str | None = None
     encoding: str | None = None
-
-
-def _redirect(source: str, destination: str | None, domain: str) -> HttpUrl | None:
-    if not destination:
-        return None
-    try:
-        target = HttpUrl(urljoin(source, destination))
-    except (ValueError, ValidationError):
-        return None
-    if store_domain(target) != domain or (
-        source.startswith("https:") and target.scheme != "https"
-    ):
-        return None
-    return target
+    media_type: str | None = None
 
 
 class PublicWeb:
-    def __init__(self, session: ClientSession) -> None:
+    def __init__(
+        self,
+        session: ClientSession,
+        *,
+        scope_key: Callable[[HttpUrl], str | None],
+        allows_page: Callable[[HttpUrl], bool],
+    ) -> None:
         self.session = session
+        self.scope_key = scope_key
+        self.allows_page = allows_page
+
+    def _redirect(
+        self, source: str, destination: str | None, scope: str
+    ) -> HttpUrl | None:
+        if not destination:
+            return None
+        try:
+            target = HttpUrl(urljoin(source, destination))
+        except (ValueError, ValidationError):
+            return None
+        if (
+            not is_public_url(target)
+            or self.scope_key(target) != scope
+            or (source.startswith("https:") and target.scheme != "https")
+        ):
+            return None
+        return target
 
     async def _get(self, url: str, max_bytes: int, accept: str) -> Response:
         async with self.session.get(
@@ -138,7 +122,7 @@ class PublicWeb:
                     return Protego.parse(response.body.decode("utf-8-sig"))
                 except UnicodeDecodeError:
                     return None
-            destination = _redirect(url, response.location, domain)
+            destination = self._redirect(url, response.location, domain)
             if (
                 response.status not in REDIRECTS
                 or destination is None
@@ -149,12 +133,16 @@ class PublicWeb:
         return None
 
     async def fetch(self, candidate: HttpUrl) -> PublicPage:
-        domain = store_domain(candidate)
-        if domain is None or not product_path(candidate):
+        domain = self.scope_key(candidate)
+        if (
+            domain is None
+            or not is_public_url(candidate)
+            or not self.allows_page(candidate)
+        ):
             return PublicPage(
                 candidate,
                 blocked=True,
-                error="URL is outside the public product scope.",
+                error="URL is outside the public collection scope.",
             )
         current = candidate
         policies: dict[str, Protego] = {}
@@ -222,14 +210,15 @@ class PublicWeb:
                     response.body,
                     response.truncated,
                     encoding=response.encoding,
+                    media_type=response.media_type,
                 )
-            target = _redirect(str(current), response.location, domain)
-            if target is None or not product_path(target):
+            target = self._redirect(str(current), response.location, domain)
+            if target is None or not self.allows_page(target):
                 return PublicPage(
                     current,
                     response.status,
                     blocked=True,
-                    error="Redirect leaves the public product scope.",
+                    error="Redirect leaves the public collection scope.",
                 )
             current = target
         return PublicPage(current, error="The redirect limit was reached.")

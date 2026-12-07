@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from mission_engine.contracts import (
@@ -9,7 +10,9 @@ from mission_engine.contracts import (
     Source,
     Termination,
 )
-from mission_engine.runner import run_mission, save_result
+from mission_engine.reporting import project_report, save_result
+from mission_engine.runner import Outcome, run_mission
+from mission_engine.scenarios import assess_research
 from pydantic import HttpUrl, ValidationError
 
 SOURCE = Source(
@@ -108,7 +111,17 @@ async def test_runner_persists_structured_outcomes(
     usable: int,
     failed: int,
 ) -> None:
-    result = await run_mission(MISSION, StubAgent(agent_result))
+    agent = StubAgent(agent_result)
+
+    async def execute(_run_id: UUID) -> Outcome[AgentResult]:
+        return assess_research(await agent.execute(MISSION))
+
+    run = await run_mission(agent.name, execute)
+    result = project_report(
+        MISSION,
+        run,
+        run.outcome.value or AgentResult(termination=run.outcome.termination),
+    )
     destination = save_result(result, tmp_path / "results")
     saved = MissionResult.model_validate_json(destination.read_bytes())
     assert saved == result
@@ -122,3 +135,13 @@ async def test_runner_persists_structured_outcomes(
     assert destination.stat().st_mode & 0o077 == 0
     assert list(destination.parent.iterdir()) == [destination]
     assert "private runtime detail" not in destination.read_text()
+
+
+@pytest.mark.asyncio
+async def test_runner_accepts_a_typed_result_without_web_sources_or_report() -> None:
+    async def execute(run_id: UUID) -> Outcome[tuple[UUID, int]]:
+        return Outcome(Termination.COMPLETED, MissionStatus.SUCCEEDED, (run_id, 3))
+
+    run = await run_mission("counter", execute)
+    assert run.status == MissionStatus.SUCCEEDED
+    assert run.outcome.value == (run.id, 3)

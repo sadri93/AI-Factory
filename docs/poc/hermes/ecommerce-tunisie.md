@@ -30,3 +30,9 @@ Mytek a refusé l’exploration de l’URL candidate contenant des paramètres. 
 | Coût Firecrawl | Inconnu |
 
 Le JSON et le HTML de cet essai portent l’identifiant `43a8a149-e279-4521-ac14-1db0d485d808` dans `mission-results/ecommerce-validation/` sur le poste de validation. Les 66 lignes du rapport HTML correspondent aux 66 produits du JSON. Le HTML s’ouvre localement avec les preuves intégrées.
+
+## Vérification après séparation de l’acquisition
+
+L’exécution de la mission avec le stockage d’artefacts a conservé 12 tentatives, dont 11 captures HTML et un refus `robots.txt`. Elle a produit 66 produits, 66 prix et huit promotions sur six sites. La durée était de 7,75 s et le résultat est resté `partial`. Les rapports et les captures sont dans `mission-results/artifact-validation/` sous l’identifiant `f52563e9-339a-4185-acd0-dda6a6f22504`.
+
+La relecture a ouvert ce stockage avec les connexions réseau désactivées. Un consommateur a lu les titres des pages et l’extracteur e-commerce a reproduit les 66 lignes du JSON, avec le même prix, la même promotion et un lien de preuve vers chaque artefact. Un essai réel du scénario de recherche a reçu un HTTP 429 sur le quota quotidien OpenRouter. Les sorties de recherche avec sources partielles et dépassement du délai ont été vérifiées avec un double du runtime. [Contrat Artifact](../../../services/mission-engine/README.md#artefacts-et-retraitement)

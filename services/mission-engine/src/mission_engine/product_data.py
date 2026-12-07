@@ -8,8 +8,10 @@ from lxml.etree import ParserError
 from lxml.html import HtmlElement, HTMLParser, fromstring
 from pydantic import HttpUrl, ValidationError
 
+from mission_engine.artifacts import Artifact, ArtifactStore, CaptureStatus
 from mission_engine.ecommerce_models import Evidence, EvidenceField, Product, Promotion
-from mission_engine.public_web import product_path, store_domain
+from mission_engine.ecommerce_scope import product_path, store_domain
+from mission_engine.public_urls import is_public_url
 
 PRODUCT_LIMIT = 12
 CLOSED_SCRIPT = re.compile(rb"</script\s*>", re.IGNORECASE)
@@ -51,7 +53,11 @@ def _same_store_url(base: HttpUrl, value: str) -> HttpUrl | None:
         target = HttpUrl(urljoin(str(base), value))
     except (ValueError, ValidationError):
         return None
-    if store_domain(target) == store_domain(base) and product_path(target):
+    if (
+        is_public_url(target)
+        and store_domain(target) == store_domain(base)
+        and product_path(target)
+    ):
         return target
     return None
 
@@ -301,7 +307,7 @@ def _prefer_main_price(document: HtmlElement, product: Product) -> None:
         _set_displayed_prices(product, current or [scopes[0]], previous)
 
 
-def extract_products(
+def _extract_html(
     body: bytes, page: HttpUrl, *, truncated: bool = False, encoding: str | None = None
 ) -> list[Product]:
     if truncated:
@@ -312,7 +318,9 @@ def extract_products(
             end = closing_tag.end()
         body = body[:end]
     try:
-        document = fromstring(body, parser=HTMLParser(encoding=encoding))
+        document = fromstring(
+            body, parser=HTMLParser(encoding=encoding, no_network=True)
+        )
     except (LookupError, ParserError, ValueError):
         return []
     products: dict[tuple[HttpUrl | None, str, str | None], Product] = {}
@@ -335,3 +343,20 @@ def extract_products(
         if len(products) >= PRODUCT_LIMIT:
             break
     return list(products.values())
+
+
+def extract_products(artifact: Artifact, store: ArtifactStore) -> list[Product]:
+    if artifact.status != CaptureStatus.CAPTURED or not artifact.resolved_ref:
+        return []
+    if artifact.media_type not in {"text/html", "application/xhtml+xml"}:
+        return []
+    products = _extract_html(
+        store.read(artifact.id),
+        HttpUrl(artifact.resolved_ref),
+        truncated=artifact.truncated,
+        encoding=artifact.encoding,
+    )
+    for product in products:
+        for evidence in product.evidence:
+            evidence.artifact_id = artifact.id
+    return products
