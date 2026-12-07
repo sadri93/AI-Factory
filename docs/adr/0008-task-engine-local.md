@@ -1,5 +1,7 @@
 # ADR 0008 — Exécution locale de graphes de tâches
 
+> Le graphe local reste un point de comparaison. L’orchestration interactive relève de l’[ADR 0009](0009-hermes-runtime.md).
+
 ## Contexte
 
 `run_mission` encadre une seule fonction asynchrone et fournit l’identifiant, la durée et le bilan de mission. Le registre choisit le scénario. L’e-commerce ordonnance sa collecte avec une limite de concurrence et conserve les captures disponibles à l’échéance. Le nouveau besoin consiste à déclarer des dépendances entre des tâches agentiques et déterministes, tout en réutilisant ces points d’entrée et les adaptateurs existants. [ADR 0003](0003-mission-engine-core.md) · [ADR 0007](0007-registre-scenarios.md)

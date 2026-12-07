@@ -2,7 +2,7 @@
 
 Le tableau de bord permet de lancer des missions de recherche, de suivre leur progression et de consulter leurs résultats, leurs sources, leurs erreurs, l’activité des agents et les métriques d’exécution. Il est indépendant du domaine des missions : sujets, langues et sources sont traités de manière générique. [ADR 0004](../../docs/adr/0004-dashboard-foundation.md)
 
-Le socle actuel fonctionne entièrement sur des données simulées par [MSW](https://mswjs.io/). Il ne dépend d’aucun service backend et ne définit pas le contrat de l’API publique.
+Le mode Hermes permet de lancer une mission réelle en langage naturel depuis le même tableau de bord. Le mode de démonstration utilise [MSW](https://mswjs.io/) pour la vue d’ensemble, l’historique et les agents simulés.
 
 ## Pile technique
 
@@ -35,11 +35,24 @@ tests/            Tests unitaires et d’intégration
 
 Les fonctionnalités importent les données uniquement depuis `@/api`. Les requêtes TanStack Query sont définies dans le dossier `hooks/` de chaque fonctionnalité et leurs clés dans `src/shared/query-keys.ts`, afin qu’une fonctionnalité puisse invalider les données d’une autre sans en dépendre.
 
-## Couche API et intégration future
+## Mode Hermes
+
+Après avoir démarré le [profil Hermes local](../../infrastructure/hermes/README.md), ouvrir un second terminal. La variable `HERMES_API_KEY` est fournie au processus Vite depuis la configuration locale. Les variables de mode se configurent avant de lancer Vite.
+
+```sh
+pnpm install --frozen-lockfile
+VITE_ENABLE_HERMES=true pnpm dev
+```
+
+Ouvrir l'adresse `http://127.0.0.1:5173` affichée par Vite, puis **New mission**. Saisir un brief, par exemple la [mission sur les chaussures de sport en Tunisie](../../docs/poc/hermes/chaussures-tunisie.txt), et cliquer sur **Launch mission**. Le détail montre le statut natif, les événements reçus, les erreurs, les métriques disponibles et le rapport. **Stop mission** demande à Hermes d'interrompre le tour. Un rechargement reprend le suivi par l'identifiant présent dans l'URL pendant la rétention du run.
+
+Le proxy local Vite transmet les appels Runs de même origine et garde la clé côté serveur. Les paramètres du modèle et les permissions sont définis dans le profil Hermes. Lancer `pnpm dev` sans la variable de mode pour retrouver l'interface de démonstration. [Contrat Hermes Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
+
+## Couche API de démonstration
 
 `src/api/` regroupe la configuration, un client `fetch` qui valide chaque réponse avec Zod et convertit toute erreur en `ApiError`, ainsi que les fonctions par ressource (`listMissions`, `getMission`, `createMission`, `listAgents`, `getOverview`).
 
-Les schémas de `src/api/schemas/` sont des modèles de vue provisoires propres au tableau de bord. Ils reprennent les notions du résultat de mission de `mission-engine` sans en constituer le contrat. Lorsque `api-gateway` publiera sa spécification OpenAPI, ces fichiers seront remplacés par un client généré, par exemple avec [Orval](https://orval.dev/), en conservant les exports de `src/api/index.ts`. Les fonctionnalités n’auront pas à être modifiées.
+Les schémas de `src/api/schemas/` sont des modèles de vue provisoires propres au tableau de bord. Ils reprennent les notions du résultat de mission de `mission-engine` sans en constituer le contrat. Le client Hermes applique ses propres schémas aux réponses de l’API Runs. Les fonctionnalités importent les deux clients via `src/api/index.ts`.
 
 | Méthode | Chemin simulé | Usage |
 | --- | --- | --- |
@@ -68,7 +81,10 @@ pnpm build          # build de production dans dist/
 | Variable | Effet | Valeur par défaut |
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | Préfixe des appels à l’API | `/api` |
-| `VITE_ENABLE_MOCKS` | `false` désactive MSW et envoie les requêtes à l’API configurée | activé |
+| `VITE_ENABLE_MOCKS` | `false` désactive MSW et envoie les requêtes à l’API configurée | activé en mode démonstration |
+| `VITE_ENABLE_HERMES` | `true` active les pages et le transport Hermes | désactivé |
+| `HERMES_API_KEY` | Clé d'accès au serveur Hermes, transmise seulement par Vite | requise en mode Hermes |
+| `HERMES_API_PORT` | Port du gateway sur la boucle locale | `8642` |
 
 ## Tests
 
@@ -77,5 +93,5 @@ Les tests s’exécutent sans réseau. MSW sert l’API simulée dans Node.js av
 ## Limites connues
 
 - L’interface est en anglais. L’internationalisation de l’interface reste à prévoir. Les objectifs, rapports et sources restent dans leur langue d’origine.
-- Le rendu du rapport couvre les titres, les listes et les paragraphes produits par les missions.
-- L’authentification et les contrats définitifs dépendent de `api-gateway`.
+- Le rendu du rapport couvre les titres, les listes, les paragraphes et les liens HTTP(S).
+- Le mode Hermes est mono-opérateur. L'historique transversal, la consultation des preuves persistées et la ventilation des coûts entre agents et fournisseurs sont des incréments ultérieurs.

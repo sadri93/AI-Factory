@@ -1,3 +1,3 @@
 # API Gateway
 
-Ce service exposera les API du tableau de bord et des autres clients. Il validera les requêtes entrantes et les transmettra au service responsable de chaque opération.
+Le parcours interactif utilise l’API native Hermes. Le transport local du dashboard est documenté dans le profil d’intégration. [Profil Hermes](../../infrastructure/hermes/README.md) · [ADR Hermes First](../../docs/adr/0009-hermes-runtime.md)

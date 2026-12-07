@@ -1,5 +1,7 @@
 # ADR 0003 — Noyau local avec l’interface Python de Hermes
 
+> La CLI conserve cette décision. Le parcours interactif relève de l’[ADR 0009](0009-hermes-runtime.md).
+
 ## Contexte
 
 Le POC a vérifié la recherche, l’extraction et la délégation à partir de la CLI Hermes. Il imposait les URL à extraire et relisait les traces de session pour mesurer le résultat. Le premier incrément du moteur doit observer les URL choisies par le runtime et conserver les preuves déjà recueillies lorsqu’une extraction échoue. [Résultats du POC](../poc/hermes/resultats.md)

@@ -1,5 +1,7 @@
 # ADR 0007 — Composition explicite des scénarios
 
+> Cette décision décrit la CLI de référence. Les missions interactives suivent l’[ADR 0009](0009-hermes-runtime.md).
+
 ## Contexte
 
 La collecte et les artefacts sont indépendants du domaine marchand. L’ancienne composition importait encore le modèle e-commerce dans `mission_engine.scenarios` et sélectionnait son traitement par un branchement spécifique. Ajouter un scénario demandait de modifier ce module du noyau.

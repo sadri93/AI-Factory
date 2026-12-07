@@ -12,6 +12,6 @@ export const apiConfig = {
 } as const
 
 /** Builds an absolute endpoint URL so requests behave identically in browsers and tests. */
-export function apiUrl(path: string): string {
-  return new URL(`${apiConfig.baseUrl}${path}`, globalThis.location?.origin).toString()
+export function apiUrl(path: string, baseUrl = apiConfig.baseUrl): string {
+  return new URL(`${baseUrl}${path}`, globalThis.location?.origin).toString()
 }

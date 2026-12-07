@@ -1,5 +1,7 @@
 # ADR 0004 — Socle du tableau de bord
 
+> Le mode réel utilise désormais l’API native Hermes selon l’[ADR 0009](0009-hermes-runtime.md).
+
 ## Contexte
 
 Le tableau de bord doit permettre de lancer des missions, de suivre leur exécution et de consulter leurs résultats sourcés. L’API publique n’existe pas encore et le format des résultats de `mission-engine` évoluera avec la délégation multi-agent, le pipeline et le RAG. L’interface doit pourtant être développée et testée dès maintenant, sans figer de contrat backend. [Architecture](../architecture/README.md#organisation-du-monorepo)

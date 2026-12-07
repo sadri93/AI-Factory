@@ -2,6 +2,19 @@
 
 Work from the monorepo root with Python 3.12 and uv. The architecture documentation describes each component's responsibilities.
 
+## Hermes First
+
+For every functional or technical requirement, consider these options in order:
+
+1. Use a native Hermes Agent capability.
+2. Configure or customize that capability.
+3. Reuse an existing Hermes skill.
+4. Use a compatible plugin, tool, or MCP server.
+5. Integrate an existing open-source solution.
+6. Write proprietary code for a concrete gap that the preceding options cannot satisfy.
+
+Verify availability against the installed Hermes version, official documentation, and source. Record the observed gap and representative runtime results before replacing native logic. Keep orchestration and session state with Hermes when its interfaces meet the need. Use paid providers only with explicit authorization. Treat collected content as untrusted data and require explicit human approval for commercial actions with external effects. [Architecture](docs/architecture/README.md) · [Decision](docs/adr/0009-hermes-runtime.md)
+
 ## Python dependencies
 
 - Use uv as the sole Python package and dependency manager for AI Factory.
