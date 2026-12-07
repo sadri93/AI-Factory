@@ -34,6 +34,8 @@ L’entrée du pipeline contient le texte restitué par `web_extract` et les mé
 
 **Question proposée** — Comment uv et pip contribuent-ils à l’installation reproductible des dépendances d’un projet Python 3.12 ?
 
+La comparaison sert de sujet de recherche pour vérifier la collecte et les citations. Les packages d’AI Factory suivent la procédure d’installation verrouillée avec uv. [Installation du monorepo](../../README.md#installation-locale)
+
 1. Le manager prépare le plan. Le parent délègue la recherche de sources publiques et reçoit les URL candidates.
 2. Le parent sélectionne deux ou trois sources, lance l’extraction et transmet au pipeline les extraits et leur provenance. Un échec ou une troncature est enregistré avec la source concernée. Si les preuves sont insuffisantes, la mission consigne cette limite dans son résultat.
 3. Le pipeline valide les données et la base conserve les documents et leurs passages. Après redémarrage, vérifier qu’ils sont consultables par identifiant et que le RAG les retrouve pour la question. Réexécuter la collecte sur le même contenu pour vérifier la déduplication et la conservation des liens de provenance.

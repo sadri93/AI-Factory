@@ -6,6 +6,8 @@ Le socle fournit un package Python installable, `fleet-engine`. Chaque autre com
 
 ## Installation locale
 
+uv est l’unique gestionnaire de packages et de dépendances Python d’AI Factory. Chaque package déclare ses dépendances dans son `pyproject.toml`. Le `uv.lock` commun est versionné avec les manifestes, et `uv sync --locked` installe cette résolution en local et en CI. [ADR du workspace Python](docs/adr/0001-workspace-uv.md)
+
 Installer uv, puis exécuter les commandes suivantes depuis la racine du dépôt. [Installation d’uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
@@ -13,7 +15,9 @@ uv python install 3.12
 uv sync --locked
 ```
 
-uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe `fleet-engine` en mode éditable. Le fichier `uv.lock` enregistre les versions résolues des dépendances du workspace.
+uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe `fleet-engine` en mode éditable.
+
+Les outils externes suivent leur procédure officielle. Le protocole du POC décrit l’installation de Hermes Agent et celle du lanceur Python d’AI Factory. [POC Hermes-first](docs/poc/hermes/README.md)
 
 ## Vérifications
 

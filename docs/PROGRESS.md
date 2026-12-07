@@ -7,6 +7,7 @@
 | Contexte du projet | Vision, feuille de route et suivi reliés depuis le README. Les liens internes ont été vérifiés. [Règles de lecture et de mise à jour](../AGENTS.md) |
 | Cadrage du POC Hermes Agent | Documentation officielle étudiée et scénario de recherche défini. [Évaluation et scénario](architecture/README.md#poc-hermes-agent) |
 | POC Hermes-first | Lanceur CLI reproductible et rapport sourcé. Raisonnement, appels d’outils, recherche, extraction, délégation parallèle à deux enfants et MCP en lecture seule vérifiés avec le modèle OpenRouter gratuit demandé. [Résultats et mesures](poc/hermes/resultats.md) |
+| Gestion des dépendances Python | uv est l’unique gestionnaire d’AI Factory. Installation depuis `uv.lock` avec `uv sync --locked` et import de `fleet_engine` vérifiés dans un environnement Python 3.12 neuf. Le workflow CI exécute la même synchronisation. [Conventions](../AGENTS.md#python-dependencies) · [ADR 0001](adr/0001-workspace-uv.md) |
 
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
 
