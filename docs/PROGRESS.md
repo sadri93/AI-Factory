@@ -9,6 +9,7 @@
 | POC Hermes-first | Lanceur CLI reproductible et rapport sourcé. Raisonnement, appels d’outils, recherche, extraction, délégation parallèle à deux enfants et MCP en lecture seule vérifiés avec le modèle OpenRouter gratuit demandé. [Résultats et mesures](poc/hermes/resultats.md) |
 | Gestion des dépendances Python | uv est l’unique gestionnaire d’AI Factory. Installation depuis `uv.lock` avec `uv sync --locked` et import de `fleet_engine` vérifiés dans un environnement Python 3.12 neuf. Le workflow CI exécute la même synchronisation. [Conventions](../AGENTS.md#python-dependencies) · [ADR 0001](adr/0001-workspace-uv.md) |
 | Noyau local de Mission Engine | Contrats Pydantic, protocole de runtime, adaptateur Hermes et CLI. La recherche d’intégrateurs tunisiens a confirmé la découverte autonome et la conservation de trois extraits malgré l’échec d’une quatrième URL. Les tests hors réseau couvrent aussi la limite murale et le fichier de résultat. [Relevé de validation](poc/hermes/mission-engine.md) |
+| Audit des composants réutilisables | Recommandations fondées sur les résultats du POC, les révisions amont, leurs licences et les avis de sécurité. Synchronisation uv verrouillée, Pytest et les deux vérifications Ruff réussis sous Python 3.12. La qualité des nouvelles intégrations et leurs coûts restent à mesurer avec le protocole proposé. [Audit](research/audit-skills-et-composants.md) |
 
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
 
