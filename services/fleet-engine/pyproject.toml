@@ -1,0 +1,15 @@
+[project]
+name = "fleet-engine"
+version = "0.1.0"
+description = "Asynchronous service for collecting web sources."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "curl-cffi",
+    "pydantic>=2,<3",
+    "trafilatura",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
