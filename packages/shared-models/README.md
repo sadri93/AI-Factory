@@ -1,3 +1,3 @@
 # Shared Models
 
-This package will contain data contracts exchanged by multiple components, including Pydantic models at system boundaries. Each component will keep its internal models in its own package.
+Ce package accueillera les contrats de données échangés entre plusieurs composants, notamment les modèles Pydantic aux frontières du système. Chaque composant conservera ses modèles internes dans son propre package.

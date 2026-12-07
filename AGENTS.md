@@ -2,9 +2,16 @@
 
 Work from the monorepo root with Python 3.12 and uv. The architecture documentation describes each component's responsibilities.
 
+## Project context
+
+- Before starting a task, read the [vision](docs/VISION.md), [roadmap](docs/ROADMAP.md), and [progress log](docs/PROGRESS.md). Read the relevant component READMEs, architecture sections, and ADRs before making changes.
+- After completing a milestone, update `docs/PROGRESS.md` with what was delivered, how it was verified, and any unresolved items that affect the milestone.
+- Record significant architectural decisions in an ADR under `docs/adr/`. Describe the context, decision, and consequences.
+
 ## Language
 
-- Write all source code, including identifiers, comments, docstrings, and test descriptions, in English. Use English for internal agent prompts, technical documentation, logs, error messages, and Git commit messages.
+- Write project documentation, including READMEs, the vision, roadmap, progress log, architecture, and ADRs, in French. Write pull request titles and descriptions in French. Keep established English technical terms when they improve precision.
+- Write source code, comments, docstrings, `AGENTS.md`, internal agent prompts, tests, logs, error messages, and Git commit messages in English.
 - Support multiple languages in user interactions and generated deliverables.
 - Preserve the original language of collected source data.
 
@@ -12,7 +19,7 @@ Work from the monorepo root with Python 3.12 and uv. The architecture documentat
 
 - Name modules, functions, and variables according to their roles. Give each function a single responsibility and make its errors explicit.
 - Introduce an abstraction when it addresses a concrete need for reuse, isolation, or testing. Prefer the standard library when it meets the need.
-- Keep each change within the component that owns the behavior. Update its README when its role or contract changes and record architectural decisions in `docs/adr/`.
+- Keep each change within the component that owns the behavior. Update its README when its role or contract changes.
 
 ## Typing and separation of concerns
 

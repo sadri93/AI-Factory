@@ -1,3 +1,3 @@
 # RAG Engine
 
-This service will index documents from the knowledge base to retrieve passages relevant to a question. It will use these passages to generate answers and provide supporting references.
+Ce service indexera les documents de la base de connaissances pour retrouver les passages pertinents à une question. Il utilisera ces passages pour produire des réponses et fournir les références qui les étayent.

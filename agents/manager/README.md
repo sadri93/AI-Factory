@@ -1,3 +1,3 @@
-# Manager Agent
+# Agent manager
 
-The manager agent will break a mission objective into steps, identify which agents to involve, and organize their contributions. It will submit the plan to `mission-engine`, which will run the mission and track its status.
+L’agent manager décomposera l’objectif d’une mission en étapes, identifiera les agents à solliciter et organisera leurs contributions. Il transmettra ce plan à `mission-engine`, qui pilotera l’exécution et suivra l’état de la mission.

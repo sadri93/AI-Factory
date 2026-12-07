@@ -1,3 +1,3 @@
-# Discovery Agent
+# Agent de découverte
 
-The discovery agent will identify candidate sources for a question or mission. It will provide source references and explain why it selected them to guide collection and research.
+L’agent de découverte repérera des sources candidates pour une question ou une mission. Il fournira leurs références et expliquera sa sélection pour orienter la collecte et la recherche.

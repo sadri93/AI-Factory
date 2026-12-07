@@ -1,3 +1,3 @@
-# Knowledge Base
+# Base de connaissances
 
-This service will store normalized documents and their provenance. It will provide interfaces for looking up documents by ID and accessing their metadata.
+Ce service stockera les documents normalisés et leur provenance. Il fournira des interfaces de consultation des documents par identifiant et d’accès à leurs métadonnées.

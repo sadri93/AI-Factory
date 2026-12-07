@@ -1,3 +1,3 @@
 # Docker
 
-This directory will contain the files needed to build images and run containerized components during development.
+Ce répertoire contiendra les fichiers nécessaires à la construction des images et à l’exécution des composants conteneurisés en développement.

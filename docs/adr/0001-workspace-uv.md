@@ -1,15 +1,15 @@
-# ADR 0001 — Python workspace with uv
+# ADR 0001 — Workspace Python avec uv
 
-## Context
+## Contexte
 
-AI Factory has several components that may evolve at different rates. Initially, only `fleet-engine` needs a Python package and a local runtime environment.
+Les composants d’AI Factory peuvent évoluer à des rythmes différents. Au démarrage, seul `fleet-engine` a besoin d’un package Python et d’un environnement d’exécution local.
 
-## Decision
+## Décision
 
-The repository root is a virtual uv project with an explicit member list and a shared `uv.lock` file. It declares `fleet-engine` as a workspace dependency so installation and checks can run directly from the repository root. It also centralizes development tools. `fleet-engine` declares its runtime dependencies in its own manifest.
+La racine est un projet uv virtuel avec une liste explicite de membres et un fichier `uv.lock` commun. Elle référence `fleet-engine` comme dépendance du workspace pour permettre l’installation et les vérifications depuis la racine. Elle centralise les outils de développement. `fleet-engine` déclare ses dépendances d’exécution dans son propre manifeste.
 
-Each future Python package will use a `src/` layout with a sibling `tests/` directory.
+Chaque futur package Python placera son code dans `src/` et ses tests dans un dossier `tests/` voisin.
 
-## Consequences
+## Conséquences
 
-Workspace members share an environment and must resolve compatible dependency versions. When a component becomes a Python package, declare its dependencies and register it as a workspace member. To install it with `uv sync` from the repository root, also add it to the virtual project's dependencies. Then update the lockfile. Pytest discovers tests under `services/`, `agents/`, and `packages/`.
+Les membres du workspace partagent un environnement et doivent résoudre des versions compatibles de leurs dépendances. Lorsqu’un composant devient un package Python, déclarer ses dépendances et l’inscrire dans le workspace. Pour l’installer avec `uv sync` depuis la racine, le référencer également dans les dépendances du projet virtuel. Actualiser ensuite le lockfile. Pytest découvre les tests sous `services/`, `agents/` et `packages/`.

@@ -1,7 +1,7 @@
 # Fleet Engine
 
-The service will receive references to sources, retrieve web documents, and extract their main content for `data-pipeline`. [Data Pipeline documentation](../data-pipeline/README.md)
+Le service recevra des références de sources, récupérera les documents web et en extraira le contenu principal pour `data-pipeline`. [Documentation de Data Pipeline](../data-pipeline/README.md)
 
-The planned stack uses `asyncio` for concurrent I/O, `curl-cffi` for HTTP requests, Trafilatura for content extraction, and Pydantic for data validation at service boundaries.
+La stack prévue combine `asyncio` pour les entrées-sorties concurrentes, `curl-cffi` pour les requêtes HTTP, Trafilatura pour l’extraction et Pydantic pour la validation aux frontières du service.
 
-The `fleet_engine` package lives under `src/`. The `tests/` directory contains the asynchronous import test. [Installation and check commands](../../README.md)
+Le package `fleet_engine` se trouve sous `src/`. Le répertoire `tests/` contient le test d’import asynchrone. [Commandes d’installation et de vérification](../../README.md)
