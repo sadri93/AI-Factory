@@ -2,16 +2,16 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from mission_engine import ecommerce
 from mission_engine.artifacts import (
     Artifact,
     ArtifactStore,
     CaptureStatus,
     LocalArtifactStore,
 )
-from mission_engine.ecommerce import _collect_sites
-from mission_engine.ecommerce_models import SiteStatus
 from mission_engine.public_web import PublicPage
+from mission_engine_demos.ecommerce import workflow
+from mission_engine_demos.ecommerce.models import SiteStatus
+from mission_engine_demos.ecommerce.workflow import _collect_sites
 from pydantic import HttpUrl
 
 
@@ -58,7 +58,7 @@ async def test_extraction_failure_keeps_successful_acquisition(
     def broken_extractor(_artifact: Artifact, _store: ArtifactStore) -> None:
         raise ValueError("Invalid product markup.")
 
-    monkeypatch.setattr(ecommerce, "extract_products", broken_extractor)
+    monkeypatch.setattr(workflow, "extract_products", broken_extractor)
     store = LocalArtifactStore(tmp_path)
     sites, _, _ = await _collect_sites(
         [("fast.tn", HttpUrl("https://fast.tn/phone"))], SlowAndFastPages(), store, 1, 2

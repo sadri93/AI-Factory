@@ -5,18 +5,18 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
-from mission_engine import cli
 from mission_engine.artifacts import CaptureStatus, LocalArtifactStore
-from mission_engine.contracts import Mission, MissionResult, MissionStatus
-from mission_engine.ecommerce_models import (
+from mission_engine.contracts import MissionResult, MissionStatus
+from mission_engine.public_web import PublicPage
+from mission_engine_demos import cli
+from mission_engine_demos.context import DemoContext
+from mission_engine_demos.ecommerce.models import (
     EcommerceMission,
     EcommerceMissionResult,
     SiteStatus,
 )
-from mission_engine.hermes import HermesAgent
-from mission_engine.public_web import PublicPage
-from mission_engine.scenarios import run_ecommerce
-from pydantic import HttpUrl
+from mission_engine_demos.ecommerce.scenario import run_ecommerce
+from pydantic import BaseModel, HttpUrl
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 FAKE_SDK = """
@@ -197,6 +197,38 @@ def test_cli_persists_missing_credentials(
     assert "OPENROUTER_API_KEY" in result.issues[0].message
 
 
+@pytest.mark.parametrize(("scenario", "expected_code"), [("survey", 0), ("unknown", 2)])
+def test_cli_accepts_an_explicitly_registered_scenario(
+    tmp_path: Path, scenario: str, expected_code: int
+) -> None:
+    class Survey(BaseModel, extra="forbid"):
+        answers: list[str]
+
+    calls: list[list[str]] = []
+
+    async def summarize(mission: Survey, context: DemoContext) -> MissionStatus:
+        assert context.output.is_dir()
+        calls.append(mission.answers)
+        return MissionStatus.SUCCEEDED
+
+    scenarios = cli.demonstration_scenarios()
+    scenarios.register("survey", Survey, summarize)
+    mission = tmp_path / "mission.json"
+    mission.write_text(
+        json.dumps({"scenario": scenario, "answers": ["first"]}), encoding="utf-8"
+    )
+    output = tmp_path / "output"
+    arguments = [str(mission), "--output-dir", str(output)]
+    if expected_code == 0:
+        assert cli.main(arguments, scenarios=scenarios) == expected_code
+        assert calls == [["first"]]
+    else:
+        with pytest.raises(SystemExit) as error:
+            cli.main(arguments, scenarios=scenarios)
+        assert error.value.code == expected_code
+        assert not calls and not output.exists()
+
+
 class ParallelPages:
     def __init__(self) -> None:
         self.release = asyncio.Event()
@@ -250,11 +282,13 @@ def handle_function_call(name: str, args: dict[str, object], *, enabled_toolsets
 """
 
 
+@pytest.mark.parametrize("explicit", [False, True])
 def test_ecommerce_cli_creates_aligned_terminal_json_and_html_outputs(
     tmp_path: Path,
     hermes_checkout: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    explicit: bool,
 ) -> None:
     tools = hermes_checkout / "tools"
     tools.mkdir()
@@ -263,18 +297,19 @@ def test_ecommerce_cli_creates_aligned_terminal_json_and_html_outputs(
     monkeypatch.delenv("OPENROUTER_API_KEY")
     settings = json.loads((EXAMPLES / "ecommerce-tunisie.json").read_bytes())
     settings["ecommerce"]["concurrency"] = 3
+    if explicit:
+        settings["scenario"] = "ecommerce"
     mission = tmp_path / "mission.json"
     mission.write_text(json.dumps(settings), encoding="utf-8")
     output = tmp_path / "output"
     pages = ParallelPages()
 
     async def run_with_pages(
-        mission: Mission, hermes: HermesAgent, output: Path
+        mission: EcommerceMission, context: DemoContext
     ) -> MissionStatus:
-        assert isinstance(mission, EcommerceMission)
-        return await run_ecommerce(mission, hermes, output, pages)
+        return await run_ecommerce(mission, context, pages)
 
-    monkeypatch.setattr(cli, "run_scenario", run_with_pages)
+    monkeypatch.setattr(cli, "run_ecommerce", run_with_pages)
     exit_code = cli.main(
         [
             str(mission),

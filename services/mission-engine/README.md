@@ -1,6 +1,6 @@
 # Mission Engine
 
-Le moteur exécute une mission locale, rattache les preuves et les erreurs au rapport, puis persiste le résultat en JSON. Le runner chronomètre une exécution asynchrone et reçoit son résultat typé. Les scénarios locaux de recherche et d’e-commerce composent les capacités et qualifient leurs résultats. L’adaptateur Hermes utilise les outils web natifs. [ADR 0003](../../docs/adr/0003-mission-engine-core.md) · [ADR 0006](../../docs/adr/0006-artefacts-acquisition.md)
+Le runner chronomètre une exécution asynchrone et reçoit son résultat typé. Le noyau `mission_engine` expose les capacités réutilisables et le registre de scénarios. La CLI de `mission_engine_demos` compose les démonstrations de recherche et d’e-commerce, qualifie leurs résultats et publie leurs rapports. [ADR 0003](../../docs/adr/0003-mission-engine-core.md) · [ADR 0007](../../docs/adr/0007-registre-scenarios.md)
 
 ## Exécution
 
@@ -14,6 +14,16 @@ uv run --locked mission-engine services/mission-engine/examples/concurrents-tuni
 ```
 
 Le premier scénario demande une comparaison d’intégrateurs ERP en Tunisie et laisse Hermes sélectionner les URL issues de sa recherche. Le second ajoute une référence indisponible sur le domaine réservé `.invalid` pour vérifier que les extractions réussies restent consultables après un échec.
+
+## Composition et capacités réutilisables
+
+Une intégration enregistre dans `ScenarioRegistry` un nom, un modèle Pydantic et une fonction asynchrone qui reçoit le modèle validé et son contexte. Le champ JSON `scenario` sélectionne l’entrée. La CLI de démonstration utilise `research` par défaut et conserve la sélection des anciens fichiers par leur bloc `ecommerce`. Le sélecteur explicite est séparé des paramètres métier avant validation. Ajouter un scénario consiste à l’enregistrer au point de composition de l’application.
+
+| Capacité | Interface et responsabilité |
+| --- | --- |
+| Recherche web | `HermesAgent.discover()` accepte des requêtes ou une consigne fournies par le scénario. `execute()` reçoit une consigne et restitue le rapport, les sources et les métriques Hermes. |
+| Collecte HTTP | `PublicWeb` applique les contrôles d’accès et la politique d’URL injectée. `acquire_page()` transforme le résultat d’un `PageFetcher` en artefact persistant. |
+| Artefacts | `ArtifactStore` enregistre et relit les captures. Les consommateurs utilisent les références et contenus vérifiés sans dépendre du site ni de la politique de collecte. |
 
 ## Contrats et résultat
 

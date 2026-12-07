@@ -13,8 +13,8 @@ from mission_engine.artifacts import (
     CaptureStatus,
     LocalArtifactStore,
 )
-from mission_engine.product_data import extract_products
 from mission_engine.public_web import PublicPage
+from mission_engine_demos.ecommerce.extraction import extract_products
 from pydantic import HttpUrl, ValidationError
 
 URL = HttpUrl("https://store.tn/catalogue")

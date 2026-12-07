@@ -5,8 +5,6 @@ from time import monotonic
 from typing import Protocol
 
 from aiohttp import ClientSession, ClientTimeout, DummyCookieJar, TCPConnector
-from pydantic import HttpUrl
-
 from mission_engine.acquisition import PageFetcher, acquire_page
 from mission_engine.artifacts import Artifact, ArtifactStore, CaptureStatus
 from mission_engine.contracts import (
@@ -16,16 +14,6 @@ from mission_engine.contracts import (
     MissionStatus,
     Termination,
 )
-from mission_engine.ecommerce_models import (
-    MIN_SITES,
-    CollectionMetrics,
-    EcommerceMission,
-    EcommerceResult,
-    SiteResult,
-    SiteStatus,
-)
-from mission_engine.ecommerce_scope import product_path, store_domain
-from mission_engine.product_data import extract_products
 from mission_engine.public_urls import is_public_url
 from mission_engine.public_web import (
     USER_AGENT,
@@ -33,6 +21,18 @@ from mission_engine.public_web import (
     PublicWeb,
 )
 from mission_engine.runner import Outcome
+from pydantic import HttpUrl
+
+from mission_engine_demos.ecommerce.extraction import extract_products
+from mission_engine_demos.ecommerce.models import (
+    MIN_SITES,
+    CollectionMetrics,
+    EcommerceMission,
+    EcommerceResult,
+    SiteResult,
+    SiteStatus,
+)
+from mission_engine_demos.ecommerce.scope import product_path, store_domain
 
 SITE_DEADLINE = 20
 NON_STORE_TITLES = (

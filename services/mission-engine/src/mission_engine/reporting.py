@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+from uuid import UUID
 
 from mission_engine.contracts import (
     AgentResult,
@@ -43,3 +45,29 @@ def save_result(result: MissionResult, directory: Path) -> Path:
     return publish_text(
         directory / f"{result.run_id}.json", result.model_dump_json(indent=2) + "\n"
     )
+
+
+def artifact_directory(output: Path, run_id: UUID) -> Path:
+    return output / f"{run_id}.artifacts"
+
+
+def bind_artifacts(
+    directory: Path, trace: UUID | None, section: str, identifiers: list[UUID | None]
+) -> None:
+    bindings = {
+        f"/{section}/{index}": str(identifier)
+        for index, identifier in enumerate(identifiers)
+        if identifier is not None
+    }
+    if bindings or trace is not None:
+        publish_text(
+            directory / "bindings.json",
+            json.dumps(
+                {
+                    "journal": str(trace) if trace is not None else None,
+                    "sources": bindings,
+                },
+                indent=2,
+            )
+            + "\n",
+        )

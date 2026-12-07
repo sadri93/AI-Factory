@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from mission_engine.product_data import _extract_html
+from mission_engine_demos.ecommerce.extraction import _extract_html
 from pydantic import HttpUrl
 
 PAGE = HttpUrl("https://store.tn/smartphones")

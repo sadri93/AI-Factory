@@ -6,12 +6,17 @@ from urllib.parse import urljoin
 
 from lxml.etree import ParserError
 from lxml.html import HtmlElement, HTMLParser, fromstring
+from mission_engine.artifacts import Artifact, ArtifactStore, CaptureStatus
+from mission_engine.public_urls import is_public_url
 from pydantic import HttpUrl, ValidationError
 
-from mission_engine.artifacts import Artifact, ArtifactStore, CaptureStatus
-from mission_engine.ecommerce_models import Evidence, EvidenceField, Product, Promotion
-from mission_engine.ecommerce_scope import product_path, store_domain
-from mission_engine.public_urls import is_public_url
+from mission_engine_demos.ecommerce.models import (
+    Evidence,
+    EvidenceField,
+    Product,
+    Promotion,
+)
+from mission_engine_demos.ecommerce.scope import product_path, store_domain
 
 PRODUCT_LIMIT = 12
 CLOSED_SCRIPT = re.compile(rb"</script\s*>", re.IGNORECASE)

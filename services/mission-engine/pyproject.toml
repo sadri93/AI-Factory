@@ -12,8 +12,11 @@ dependencies = [
 ]
 
 [project.scripts]
-mission-engine = "mission_engine.cli:main"
+mission-engine = "mission_engine_demos.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["mission_engine", "mission_engine_demos"]

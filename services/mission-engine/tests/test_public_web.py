@@ -1,6 +1,6 @@
 import pytest
-from mission_engine.ecommerce_scope import product_path, store_domain
 from mission_engine.public_web import PublicWeb, Response
+from mission_engine_demos.ecommerce.scope import product_path, store_domain
 from pydantic import HttpUrl
 
 ROBOTS = "https://shop.tn/robots.txt"

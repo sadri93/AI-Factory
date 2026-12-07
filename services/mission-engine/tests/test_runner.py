@@ -12,7 +12,7 @@ from mission_engine.contracts import (
 )
 from mission_engine.reporting import project_report, save_result
 from mission_engine.runner import Outcome, run_mission
-from mission_engine.scenarios import assess_research
+from mission_engine_demos.research import assess_research
 from pydantic import HttpUrl, ValidationError
 
 SOURCE = Source(

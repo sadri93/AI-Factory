@@ -1,13 +1,14 @@
 from html import escape
 from pathlib import Path
 
-from mission_engine.ecommerce_models import (
+from mission_engine.local_files import publish_text
+
+from mission_engine_demos.ecommerce.models import (
     EcommerceMissionResult,
     EcommerceResult,
     Product,
     SiteStatus,
 )
-from mission_engine.local_files import publish_text
 
 UNKNOWN = "Non renseigné"
 SITE_LABELS = {

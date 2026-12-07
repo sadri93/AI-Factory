@@ -5,6 +5,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
+from mission_engine.contracts import Mission, MissionResult
 from pydantic import (
     AwareDatetime,
     BaseModel,
@@ -13,8 +14,6 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
-
-from mission_engine.contracts import Mission, MissionResult
 
 MIN_SITES = 5
 type EvidenceField = Literal[
