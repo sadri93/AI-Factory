@@ -2,6 +2,31 @@ import type { ReactNode } from 'react'
 
 import { parseReport } from '../../lib/report'
 
+function renderLinks(text: string): ReactNode {
+  const parts: ReactNode[] = []
+  let offset = 0
+  for (const match of text.matchAll(
+    /\[([^\]\n]+)\]\((https?:\/\/[^\s<>()]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;!?])/g,
+  )) {
+    const [entire, label, href, url] = match
+    parts.push(text.slice(offset, match.index))
+    parts.push(
+      <a
+        key={match.index}
+        href={href ?? url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary underline underline-offset-2"
+      >
+        {label ?? url}
+      </a>,
+    )
+    offset = match.index + entire.length
+  }
+  parts.push(text.slice(offset))
+  return parts
+}
+
 const headingStyles = {
   1: 'text-xl font-semibold',
   2: 'mt-6 text-base font-semibold',
@@ -17,7 +42,7 @@ export function MissionReport({ markdown }: { markdown: string }) {
             const Heading = `h${block.level + 1}` as 'h2' | 'h3' | 'h4'
             return (
               <Heading key={index} className={headingStyles[block.level]}>
-                {block.text}
+                {renderLinks(block.text)}
               </Heading>
             )
           }
@@ -25,14 +50,14 @@ export function MissionReport({ markdown }: { markdown: string }) {
             return (
               <ul key={index} className="list-disc space-y-1 pl-5 marker:text-muted-foreground">
                 {block.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>{item}</li>
+                  <li key={itemIndex}>{renderLinks(item)}</li>
                 ))}
               </ul>
             )
           case 'paragraph':
             return (
               <p key={index} className="break-words text-muted-foreground">
-                {block.text}
+                {renderLinks(block.text)}
               </p>
             )
         }

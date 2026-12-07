@@ -1,0 +1,47 @@
+model:
+  provider: openrouter
+  default: nvidia/nemotron-3-ultra-550b-a55b:free
+provider_routing:
+  require_parameters: true
+fallback_providers: []
+platform_toolsets:
+  api_server: [web, delegation, todo]
+agent:
+  max_turns: 12
+  api_max_retries: 1
+  auto_recovery_cycles: 0
+  run_budget_seconds: 240
+compression:
+  enabled: false
+auxiliary:
+  title_generation:
+    enabled: false
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+web:
+  backend: firecrawl
+  provider_tier:
+    firecrawl: free
+  keyless_fallback: false
+  keyless_rescue: false
+  cache_ttl_minutes: 10
+  extract_char_limit: 4000
+  extract_timeout: 20
+delegation:
+  gateway_mode: inline
+  fallback_providers: []
+  max_iterations: 4
+  child_timeout_seconds: 90
+  max_concurrent_children: 2
+  max_spawn_depth: 1
+  orchestrator_enabled: false
+  auto_resume: false
+security:
+  allow_private_urls: false
+gateway:
+  api_server:
+    enabled: true
+    host: 127.0.0.1
+    port: 8642
+    max_concurrent_runs: 1

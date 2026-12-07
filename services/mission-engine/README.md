@@ -1,5 +1,7 @@
 # Mission Engine
 
+Ce composant sert de CLI de référence pour la collecte et la relecture des preuves. Le mode interactif du dashboard utilise l’API de Hermes. [ADR Hermes First](../../docs/adr/0009-hermes-runtime.md)
+
 Le runner chronomètre une exécution asynchrone et reçoit son résultat typé. Le noyau `mission_engine` expose les capacités réutilisables et le registre de scénarios. La CLI de `mission_engine_demos` compose les démonstrations de recherche et d’e-commerce, qualifie leurs résultats et publie leurs rapports. [ADR 0003](../../docs/adr/0003-mission-engine-core.md) · [ADR 0007](../../docs/adr/0007-registre-scenarios.md)
 
 ## Exécution

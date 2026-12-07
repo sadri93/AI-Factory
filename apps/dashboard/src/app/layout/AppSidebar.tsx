@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { isMockingEnabled } from '@/lib/env'
+import { isHermesEnabled, isMockingEnabled } from '@/lib/env'
 
 import { navigationItems } from './navigation'
 
@@ -28,28 +28,30 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
         </Link>
       </Button>
 
-      <nav aria-label="Main navigation">
-        <ul className="space-y-1">
-          {navigationItems.map(({ to, label, icon: Icon, end }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                    isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
-                  )
-                }
-              >
-                <Icon className="size-4" aria-hidden />
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!isHermesEnabled() && (
+        <nav aria-label="Main navigation">
+          <ul className="space-y-1">
+            {navigationItems.map(({ to, label, icon: Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                      isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                    )
+                  }
+                >
+                  <Icon className="size-4" aria-hidden />
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {isMockingEnabled() && (
         <div className="mt-auto flex items-start gap-2 rounded-lg border border-dashed p-3 text-xs text-muted-foreground">

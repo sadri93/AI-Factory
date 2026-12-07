@@ -16,6 +16,8 @@ export class ApiError extends Error {
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  baseUrl?: string
+  headers?: Record<string, string>
   body?: unknown
   signal?: AbortSignal
   timeoutMs?: number
@@ -31,7 +33,14 @@ export async function requestJson<TSchema extends z.ZodType>(
   schema: TSchema,
   options: RequestOptions = {},
 ): Promise<z.output<TSchema>> {
-  const { method = 'GET', body, signal, timeoutMs = apiConfig.timeoutMs } = options
+  const {
+    method = 'GET',
+    baseUrl,
+    headers,
+    body,
+    signal,
+    timeoutMs = apiConfig.timeoutMs,
+  } = options
   const timeoutSignal = AbortSignal.timeout(timeoutMs)
 
   const toRequestError = (error: unknown): unknown => {
@@ -44,11 +53,12 @@ export async function requestJson<TSchema extends z.ZodType>(
 
   let response: Response
   try {
-    response = await fetch(apiUrl(path), {
+    response = await fetch(apiUrl(path, baseUrl), {
       method,
       headers: {
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
@@ -86,6 +96,16 @@ async function readErrorMessage(response: Response): Promise<string> {
       typeof payload.message === 'string'
     ) {
       return payload.message
+    }
+    if (typeof payload === 'object' && payload !== null && 'error' in payload) {
+      const { error } = payload
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof error.message === 'string'
+      )
+        return error.message
     }
   } catch {
     // The error body is optional and may not be JSON.

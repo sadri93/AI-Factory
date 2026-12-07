@@ -1,9 +1,7 @@
 # Vision
 
-AI Factory vise à exécuter des missions de recherche et d’analyse dont les résultats peuvent être rattachés aux documents d’origine.
+AI Factory est une plateforme d'intelligence commerciale, de marketing digital et d'automatisation construite autour de Hermes Agent. Elle part d'une demande en langage naturel, collecte et vérifie les sources utiles, puis présente les observations et recommandations avec leurs preuves.
 
-Le premier jalon est une preuve de concept (POC) avec Hermes Agent. Le MVP réutilise ses outils de recherche et d’extraction pour enchaîner des missions multi-agents, capitaliser les passages dans une base de connaissances persistante et produire des rapports sourcés. La collecte spécialisée avec Fleet Engine sera étudiée si les mesures révèlent une limite de passage à l’échelle, de coût ou de performance. [Feuille de route](ROADMAP.md)
+Hermes prend en charge la planification, le choix des outils, l'exécution, la délégation et la mémoire agentique. AI Factory réutilise ces fonctions et apporte le contexte métier, la vérification des preuves, la conservation des données commerciales et leur restitution dans le tableau de bord. [Architecture](architecture/README.md) · [ADR Hermes First](adr/0009-hermes-runtime.md)
 
-La collecte et le traitement alimentent une base de connaissances qui conserve les documents et leur provenance. Les capacités de recherche et les agents spécialisés s’appuient sur ces sources pour produire des réponses et des synthèses référencées. Le tableau de bord donne accès au lancement des missions, à leur suivi et à leurs résultats.
-
-Le projet organise ces capacités en composants aux responsabilités distinctes. [Architecture cible](architecture/README.md)
+Le premier parcours porte sur les vendeurs, prix et promotions de chaussures de sport en Tunisie. Il sert à mesurer la couverture et l'exactitude de la recherche native, à comparer les résultats à la collecte existante et à déterminer les besoins de stockage. La veille, le pricing longitudinal et le marketing s'ajoutent à partir de cas vérifiés. [Feuille de route](ROADMAP.md)

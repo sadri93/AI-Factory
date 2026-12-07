@@ -1,10 +1,8 @@
 # AI Factory
 
-AI Factory est un monorepo conçu pour collecter et traiter des sources, constituer une base de connaissances et exécuter des missions de recherche et d’analyse.
+AI Factory intègre Hermes Agent pour les missions d'intelligence commerciale et de recherche. Le tableau de bord React soumet un brief en langage naturel dans l'API native de Hermes et affiche l'exécution et le rapport. [Démarrer le profil Hermes](infrastructure/hermes/README.md) · [Tableau de bord](apps/dashboard/README.md)
 
-Le moteur de missions exécute une recherche locale avec Hermes Agent et enregistre son résultat structuré. Le dépôt fournit aussi le package `fleet-engine` et décrit le rôle des autres composants. [Mission Engine](services/mission-engine/README.md) · [Fleet Engine](services/fleet-engine/README.md)
-
-Le tableau de bord React permet de lancer et de suivre des missions à partir d’une API simulée. Il s’installe et se vérifie avec pnpm, séparément du workspace Python. [Tableau de bord](apps/dashboard/README.md)
+La CLI de référence conserve la collecte déterministe et les preuves locales pour comparer les résultats et relire les captures. [Mission Engine](services/mission-engine/README.md) · [Audit Hermes First](docs/research/audit-hermes-first.md)
 
 ## Installation locale
 
@@ -19,7 +17,7 @@ uv sync --locked
 
 uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe les packages du workspace en mode éditable.
 
-Les outils externes suivent leur procédure officielle. Les instructions de Mission Engine décrivent l’installation séparée de Hermes Agent et l’exécution des missions depuis le monorepo. [Exécuter une mission](services/mission-engine/README.md#exécution) · [POC Hermes-first](docs/poc/hermes/README.md)
+Les outils externes suivent leur procédure officielle. Le profil Hermes et la CLI de référence ont chacun leur procédure d’exécution. [Profil interactif](infrastructure/hermes/README.md) · [CLI de référence](services/mission-engine/README.md#exécution)
 
 ## Vérifications
 
@@ -37,6 +35,7 @@ La suite vérifie les contrats, l’import des packages et le parcours de la CLI
 - [Feuille de route](docs/ROADMAP.md)
 - [Suivi de l’avancement](docs/PROGRESS.md)
 - [Architecture et responsabilités des composants](docs/architecture/README.md)
+- [ADR 0009 sur le runtime Hermes](docs/adr/0009-hermes-runtime.md)
 - [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)
 - [ADR 0003 sur le noyau local et l’intégration Hermes](docs/adr/0003-mission-engine-core.md)
 - [ADR 0004 sur le socle du tableau de bord](docs/adr/0004-dashboard-foundation.md)

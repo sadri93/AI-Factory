@@ -1,5 +1,7 @@
 # ADR 0002 — MVP Hermes-first
 
+> Le périmètre du MVP a été remplacé par le parcours interactif de l’[ADR 0009](0009-hermes-runtime.md).
+
 ## Contexte
 
 AI Factory doit démontrer qu’une mission de recherche multi-agent peut aboutir à un rapport vérifiable. Hermes Agent fournit déjà des outils de recherche web, d’extraction et de délégation. Leur comportement sur les sources, les volumes et les budgets du projet reste à mesurer.
