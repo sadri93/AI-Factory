@@ -2,6 +2,14 @@
 
 Work from the monorepo root with Python 3.12 and uv. The architecture documentation describes each component's responsibilities.
 
+## Python dependencies
+
+- Use uv as the sole Python package and dependency manager for AI Factory.
+- Declare runtime dependencies in the owning package's `pyproject.toml` and shared development tools in the root `dev` dependency group. Commit the workspace's `uv.lock` with any change to dependency resolution.
+- Install the project from the monorepo root with `uv sync --locked` in local environments and CI.
+- Do not use pip, `pip freeze`, or `requirements.txt` for AI Factory packages unless justified by an external integration. Document the reason and scope of any exception in the integration's documentation.
+- Follow the official installation instructions for external tools such as Hermes Agent. Keep their installation separate from the AI Factory workspace.
+
 ## Project context
 
 - Before starting a task, read the [vision](docs/VISION.md), [roadmap](docs/ROADMAP.md), and [progress log](docs/PROGRESS.md). Read the relevant component READMEs, architecture sections, and ADRs before making changes.
@@ -26,13 +34,12 @@ Work from the monorepo root with Python 3.12 and uv. The architecture documentat
 - Annotate function parameters and return types, including in tests. Prefer precise types over `Any` and handle optional values explicitly. Ruff checks annotation conventions. Review type consistency during code review.
 - Validate external data with Pydantic at component boundaries. Use typed structures in internal logic.
 - Separate network and storage I/O from business logic. Pass external dependencies through explicit interfaces when multiple implementations or a test double are needed.
-- Have components communicate through public interfaces. Declare each package's dependencies in its `pyproject.toml` and keep the dependency graph acyclic. Use `shared-models` for contracts shared by multiple components and `shared-utils` for generic utilities.
+- Have components communicate through public interfaces and keep the dependency graph acyclic. Use `shared-models` for contracts shared by multiple components and `shared-utils` for generic utilities.
 - Use `asyncio` for concurrent I/O. Keep blocking operations off the event loop and set explicit timeouts for external calls.
 
 ## Tests and checks
 
 - Put each package's tests in its `tests/` directory. Test observable behavior with deterministic data and test doubles for external services. Mark asynchronous tests with `@pytest.mark.asyncio`.
-- Include changes to `uv.lock` whenever dependency resolution changes. Declare runtime dependencies in the package that uses them and shared tools in the root `dev` dependency group.
 - Run `uv sync --locked`, `uv run --locked pytest`, `uv run --locked ruff check .`, and `uv run --locked ruff format --check .` before delivering a change.
 
 ## GitHub Flow

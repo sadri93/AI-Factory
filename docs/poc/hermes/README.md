@@ -1,10 +1,10 @@
 # POC Hermes-first
 
-Le POC exécute cinq essais avec la CLI native de Hermes Agent. La mission rapproche deux sources officielles pour répondre à la question sur les installations reproductibles avec uv et pip sous Python 3.12. Le serveur MCP Microsoft Learn est testé dans un essai indépendant. [Résultats du 7 décembre 2026](resultats.md) · [Rapport sourcé](rapport.md)
+Le POC exécute cinq essais avec la CLI native de Hermes Agent. La mission compare la documentation d’uv et de pip sur la reproductibilité sous Python 3.12 pour évaluer la recherche et les citations. Le serveur MCP Microsoft Learn est testé dans un essai indépendant. [Résultats du 7 décembre 2026](resultats.md) · [Rapport sourcé](rapport.md)
 
 ## Rejouer les essais
 
-Depuis la racine du dépôt, utiliser uv et Python 3.12 sous Linux ou WSL avec `/proc` et les pidfds. Le lanceur a été vérifié avec Hermes Agent v0.23.6, révision `a6d60eda2aa6`. Le runtime Python de Hermes est géré par son installation. Le premier lancement dans chaque profil peut préparer les dépendances de Hermes. [Installation de Hermes Agent](https://github.com/NousResearch/hermes-agent)
+Installer les dépendances du lanceur avec `uv sync --locked` depuis la racine du dépôt. Utiliser Python 3.12 sous Linux ou WSL avec `/proc` et les pidfds. Installer Hermes Agent selon sa procédure officielle, qui gère son runtime Python. Le lanceur a été vérifié avec Hermes Agent v0.23.6, révision `a6d60eda2aa6`. Le premier lancement dans chaque profil peut préparer les dépendances de Hermes. [Installation d’AI Factory](../../../README.md#installation-locale) · [Installation de Hermes Agent](https://github.com/NousResearch/hermes-agent)
 
 Fournir `OPENROUTER_API_KEY` dans l’environnement de la commande via le gestionnaire de secrets utilisé localement. Le lanceur crée un profil temporaire par essai et n’a besoin d’aucune clé Firecrawl ou Microsoft Learn. L’accès réseau est requis vers OpenRouter, Firecrawl et, pour l’essai MCP, Microsoft Learn. [Modèle OpenRouter](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free) · [Serveur Microsoft Learn MCP](https://github.com/MicrosoftDocs/mcp)
 
