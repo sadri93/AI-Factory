@@ -12,6 +12,7 @@ from mission_engine_demos.context import DemoContext
 from mission_engine_demos.ecommerce.models import EcommerceMission
 from mission_engine_demos.ecommerce.scenario import run_ecommerce
 from mission_engine_demos.research import run_research
+from mission_engine_demos.task_graph import run_task_graph
 
 EXIT_CODES = {
     MissionStatus.SUCCEEDED: 0,
@@ -24,6 +25,7 @@ EXIT_CODES = {
 def demonstration_scenarios() -> ScenarioRegistry[DemoContext]:
     scenarios = ScenarioRegistry[DemoContext](default="research")
     scenarios.register("research", Mission, run_research)
+    scenarios.register("task-graph-demo", Mission, run_task_graph)
     scenarios.register(
         "ecommerce", EcommerceMission, run_ecommerce, legacy_field="ecommerce"
     )

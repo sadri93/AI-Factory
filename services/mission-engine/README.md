@@ -59,6 +59,14 @@ Le terminal présente les mesures, l’état de chaque site et jusqu’à trois 
 
 Le code 3 signale une collecte partielle, par exemple lorsqu’un site refuse l’accès, lorsqu’il manque des données structurées ou lorsque cinq sites exploitables n’ont pas pu être atteints malgré des résultats disponibles. Le code 1 signale l’absence de produits exploitables. Le code 124 signale le dépassement du délai global et conserve les sites qui ont déjà répondu.
 
+## Graphe de tâches de démonstration
+
+```sh
+uv run --locked mission-engine services/mission-engine/examples/task-graph-demo.json
+```
+
+Le scénario `task-graph-demo` appelle Hermes, puis ouvre deux branches indépendantes qui listent les références exploitables et recensent les sources inexploitables ou tronquées. Une tâche finale en fait un rapport Markdown. Les branches reçoivent les métadonnées des captures, avec les identifiants disponibles, et les extraits restent consultables via le JSON de mission et les artefacts existants. Le bilan conserve les sources utilisables lors d’un échec et le code 124 lorsque le délai Hermes est dépassé. La trace d’une mission ayant réussi à collecter des preuves peut être consultée même si l’agrégation est bloquée. [Task Engine](../task-engine/README.md) · [ADR 0008](../../docs/adr/0008-task-engine-local.md)
+
 ## Artefacts et retraitement
 
 Les artefacts sont stockés à côté du rapport, sous `<run_id>.artifacts/<artifact_id>/`. Chaque capture possède un `artifact.json` et, si elle contient des octets, un `content.bin`. La CLI conserve ses commandes, ses formats de rapport et ses codes de retour. Le fichier `bindings.json` associe des chemins dans le rapport, comme `/ecommerce/sites/0` ou `/sources/0`, aux identifiants d’artefact. La clé `journal` identifie la trace Hermes lorsqu’elle existe.

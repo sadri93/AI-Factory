@@ -9,7 +9,11 @@ dependencies = [
     "lxml>=6,<7",
     "protego>=0.6,<1",
     "pydantic>=2,<3",
+    "task-engine",
 ]
+
+[tool.uv.sources]
+task-engine = { workspace = true }
 
 [project.scripts]
 mission-engine = "mission_engine_demos.cli:main"

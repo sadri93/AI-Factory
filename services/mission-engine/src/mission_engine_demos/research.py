@@ -1,6 +1,7 @@
 import asyncio
 import json
 from dataclasses import replace
+from pathlib import Path
 from uuid import UUID
 
 from mission_engine.artifacts import LocalArtifactStore
@@ -17,12 +18,12 @@ from mission_engine.reporting import (
     project_report,
     save_result,
 )
-from mission_engine.runner import Outcome, run_mission
+from mission_engine.runner import Outcome, Run, run_mission
 
 from mission_engine_demos.context import DemoContext
 
 
-def _prompt(mission: Mission) -> str:
+def research_prompt(mission: Mission) -> str:
     references = json.dumps([str(url) for url in mission.reference_urls])
     return (
         "Research the objective using public web sources. Use web_search to discover relevant "
@@ -68,21 +69,27 @@ async def run_research(mission: Mission, context: DemoContext) -> MissionStatus:
     async def execute(run_id: UUID) -> Outcome[AgentResult]:
         store = LocalArtifactStore(artifact_directory(context.output, run_id))
         result = await replace(context.hermes, store=store).execute(
-            mission, prompt=_prompt(mission)
+            mission, prompt=research_prompt(mission)
         )
         return assess_research(result)
 
     run = await run_mission(context.hermes.name, execute)
+    return await publish_research_run(mission, run, context.output)
+
+
+async def publish_research_run(
+    mission: Mission, run: Run[AgentResult], output: Path
+) -> MissionStatus:
     result = run.outcome.value or AgentResult(termination=run.outcome.termination)
     await asyncio.to_thread(
         bind_artifacts,
-        artifact_directory(context.output, run.id),
+        artifact_directory(output, run.id),
         result.trace_artifact_id,
         "sources",
         [source.artifact_id for source in result.sources],
     )
     destination = await asyncio.to_thread(
-        save_result, project_report(mission, run, result), context.output
+        save_result, project_report(mission, run, result), output
     )
     print(f"{run.status.value}\t{destination}")
     return run.status

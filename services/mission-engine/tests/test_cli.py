@@ -36,7 +36,7 @@ class AIAgent:
         self.emit = options["tool_complete_callback"]
 
     def run_conversation(self, *, user_message: str) -> dict[str, object]:
-        assert "Tunisie" in user_message
+        assert "Tunisie" in user_message or "Python 3.12" in user_message
         references = json.loads(re.search(r"^Reference URLs: (.+)$", user_message, re.MULTILINE)[1])
         first = "https://tunis.example/solutions"
         second = "https://sfax.example/erp"
@@ -49,6 +49,8 @@ class AIAgent:
             {"url": first + "#erp", "title": "Solutions", "content": "Intégration ERP à Tunis."},
             {"url": second, "title": "ERP", "content": "Solutions ERP à Sfax."},
         ]
+        if "simulate a truncated source" in user_message:
+            pages[0]["content"] += "\\n──────── [TRUNCATED] ────────"
         if references:
             pages.append({
                 "url": references[0],
@@ -195,6 +197,79 @@ def test_cli_persists_missing_credentials(
     result = MissionResult.model_validate_json(next(output.glob("*.json")).read_bytes())
     assert result.status == MissionStatus.FAILED
     assert "OPENROUTER_API_KEY" in result.issues[0].message
+
+
+@pytest.mark.parametrize(
+    ("mode", "exit_code", "status", "aggregated"),
+    [
+        ("complete", 0, MissionStatus.SUCCEEDED, True),
+        ("missing source", 3, MissionStatus.PARTIAL, True),
+        ("simulate a truncated source", 3, MissionStatus.PARTIAL, True),
+        ("simulate a runtime error", 3, MissionStatus.PARTIAL, False),
+        ("simulate a timeout", 124, MissionStatus.TIMED_OUT, False),
+    ],
+)
+def test_task_graph_cli_preserves_outcomes_and_artifact_references(
+    tmp_path: Path,
+    hermes_checkout: Path,
+    capsys: pytest.CaptureFixture[str],
+    mode: str,
+    exit_code: int,
+    status: MissionStatus,
+    aggregated: bool,
+) -> None:
+    request = json.loads((EXAMPLES / "task-graph-demo.json").read_bytes())
+    request["objective"] += f" {mode}"
+    if mode == "missing source":
+        request["reference_urls"] = ["https://unavailable.invalid/reference"]
+    if mode == "simulate a timeout":
+        request["timeout_seconds"] = 2
+    mission_file = tmp_path / "mission.json"
+    mission_file.write_text(json.dumps(request), encoding="utf-8")
+    output = tmp_path / "output"
+
+    assert (
+        cli.main(
+            [
+                str(mission_file),
+                "--output-dir",
+                str(output),
+                "--hermes-checkout",
+                str(hermes_checkout),
+            ]
+        )
+        == exit_code
+    )
+    label, _, filename = capsys.readouterr().out.strip().partition("\t")
+    result_path = Path(filename)
+    result = MissionResult.model_validate_json(result_path.read_bytes())
+    assert result.status == label == status
+    assert result.metrics.sources_usable == 2
+    artifact_dir = result_path.with_suffix(".artifacts")
+    bindings = json.loads((artifact_dir / "bindings.json").read_bytes())
+    capture_id = UUID(bindings["sources"]["/sources/0"])
+    content = LocalArtifactStore(artifact_dir).read(capture_id)
+    assert content.decode() == result.sources[0].text
+    if aggregated:
+        assert result.report is not None
+        assert (
+            f"## Sources\n\n- https://tunis.example/solutions#erp (`{capture_id}`)"
+            in result.report
+        )
+        assert "Intégration ERP à Tunis." not in result.report
+        if mode == "missing source":
+            assert (
+                "Source inexploitable — https://unavailable.invalid/reference"
+                in result.report
+            )
+        if mode == "simulate a truncated source":
+            assert (
+                "Source tronquée — https://tunis.example/solutions#erp" in result.report
+            )
+            assert result.metrics.sources_truncated == 1
+    else:
+        assert result.report is None
+        assert any("Task 'research'" in issue.message for issue in result.issues)
 
 
 @pytest.mark.parametrize(("scenario", "expected_code"), [("survey", 0), ("unknown", 2)])
