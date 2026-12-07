@@ -1,20 +1,20 @@
-# Target architecture
+# Architecture cible
 
-The monorepo brings the components together in one repository, with distinct responsibilities and interfaces. The initial setup installs the `fleet-engine` package and provides a README for each planned component.
+Le monorepo rassemble des composants aux responsabilités et aux interfaces distinctes. Le socle installe le package `fleet-engine` et documente les autres composants dans leurs README.
 
-| Directory | Responsibility |
+| Répertoire | Responsabilité |
 | --- | --- |
-| [`services/`](../../services/) | Provide collection, processing, storage, search, and orchestration capabilities. |
-| [`agents/`](../../agents/) | Provide specialized capabilities for planning, discovery, research, and analysis. |
-| [`packages/`](../../packages/) | Share data contracts and generic utilities used by several components. |
-| [`infrastructure/`](../../infrastructure/) | Define how to run and observe the components. |
-| [`apps/`](../../apps/) | Provide the user interface and access system capabilities through the public API. |
-| [`docs/`](../) | Describe the architecture and record architectural decisions. |
+| [`services/`](../../services/) | Fournir les capacités de collecte, de traitement, de stockage, de recherche et d’orchestration. |
+| [`agents/`](../../agents/) | Apporter des capacités spécialisées de planification, de découverte, de recherche et d’analyse. |
+| [`packages/`](../../packages/) | Partager les contrats de données et les utilitaires génériques utilisés par plusieurs composants. |
+| [`infrastructure/`](../../infrastructure/) | Définir les moyens d’exécuter et d’observer les composants. |
+| [`apps/`](../../apps/) | Fournir l’interface utilisateur et accéder aux capacités du système via l’API publique. |
+| [`docs/`](../) | Décrire le projet et son architecture, suivre son avancement et consigner les décisions structurantes. |
 
-## Planned workflows
+## Flux prévus
 
-- **Collection and indexing.** `fleet-engine` retrieves sources and extracts their content. `data-pipeline` prepares this data for `knowledge-base`, which stores the documents and their provenance. `rag-engine` builds a search index from these documents and uses the retrieved passages to answer questions.
-- **Mission execution.** The dashboard uses `api-gateway` to submit and track a mission. `mission-engine` manages the mission lifecycle. The manager agent proposes a plan that calls on the discovery, research, and analysis agents as needed.
-- **Shared dependencies.** Components can use `shared-models` for data contracts and `shared-utils` for generic functions. These packages are independent of services and agents.
+- **Collecte et indexation.** `fleet-engine` collecte les sources et en extrait le contenu. `data-pipeline` prépare ces données pour `knowledge-base`, qui conserve les documents et leur provenance. `rag-engine` indexe les documents et s’appuie sur les passages retrouvés pour répondre aux questions.
+- **Exécution d’une mission.** Le tableau de bord passe par `api-gateway` pour déposer et suivre une mission. `mission-engine` gère son cycle de vie. L’agent manager propose un plan qui fait intervenir les agents de découverte, de recherche et d’analyse selon la mission.
+- **Dépendances partagées.** Les composants peuvent utiliser `shared-models` pour leurs contrats et `shared-utils` pour les fonctions génériques. Ces packages sont indépendants des services et des agents.
 
-Each service or agent owns its implementation and tests. Components communicate through explicit interfaces. The choices for transport and deployment will be documented when the first exchanges between components are implemented.
+Chaque service ou agent porte son implémentation et ses tests. Les échanges entre composants passent par des interfaces explicites. Le transport et le déploiement seront documentés lors de l’implémentation des premiers échanges.

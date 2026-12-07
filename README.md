@@ -1,21 +1,21 @@
 # AI Factory
 
-AI Factory is a monorepo for collecting and processing sources, building a knowledge base, and running research and analysis missions.
+AI Factory est un monorepo conçu pour collecter et traiter des sources, constituer une base de connaissances et exécuter des missions de recherche et d’analyse.
 
-The initial setup provides one installable Python package, `fleet-engine`. Each other component describes its intended responsibilities in its README. [Fleet Engine documentation](services/fleet-engine/README.md)
+Le socle fournit un package Python installable, `fleet-engine`. Chaque autre composant décrit son rôle cible dans son README. [Documentation de Fleet Engine](services/fleet-engine/README.md)
 
-## Local setup
+## Installation locale
 
-Install uv, then run these commands from the repository root. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+Installer uv, puis exécuter les commandes suivantes depuis la racine du dépôt. [Installation d’uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
 uv python install 3.12
 uv sync --locked
 ```
 
-uv uses `.python-version` to select Python 3.12, creates the local `.venv` environment, and installs `fleet-engine` in editable mode. The `uv.lock` file records the resolved versions of the workspace dependencies.
+uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe `fleet-engine` en mode éditable. Le fichier `uv.lock` enregistre les versions résolues des dépendances du workspace.
 
-## Checks
+## Vérifications
 
 ```sh
 uv run --locked pytest
@@ -23,10 +23,13 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 ```
 
-The smoke test checks that the installed package can be imported from a test run by `pytest-asyncio`. It runs locally without network access.
+Le test vérifie l’import du package installé via `pytest-asyncio`. Il s’exécute localement sans accès réseau.
 
 ## Documentation
 
-- [Architecture and component responsibilities](docs/architecture/README.md)
-- [Development conventions](AGENTS.md)
-- [ADR 0001 on the uv workspace](docs/adr/0001-workspace-uv.md)
+- [Vision du projet](docs/VISION.md)
+- [Feuille de route](docs/ROADMAP.md)
+- [Suivi de l’avancement](docs/PROGRESS.md)
+- [Architecture et responsabilités des composants](docs/architecture/README.md)
+- [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)
+- [Conventions de contribution](AGENTS.md)

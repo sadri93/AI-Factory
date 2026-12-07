@@ -1,3 +1,3 @@
-# Dashboard
+# Tableau de bord
 
-The dashboard will let users start missions, track their progress, and view results and sources through the public API.
+Le tableau de bord permettra aux utilisateurs de lancer des missions, de suivre leur progression et de consulter les résultats et leurs sources via l’API publique.

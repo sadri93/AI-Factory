@@ -1,3 +1,3 @@
 # API Gateway
 
-This service will expose APIs for the dashboard and other clients. It will validate incoming requests and forward them to the service responsible for each operation.
+Ce service exposera les API du tableau de bord et des autres clients. Il validera les requêtes entrantes et les transmettra au service responsable de chaque opération.

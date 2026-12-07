@@ -1,3 +1,3 @@
-# Research Agent
+# Agent de recherche
 
-The research agent will gather evidence relevant to a question from available sources. It will record the provenance of each item it retains and flag information gaps.
+L’agent de recherche réunira les éléments utiles à une question à partir des sources accessibles. Il gardera la provenance de chaque élément retenu et signalera les informations manquantes.

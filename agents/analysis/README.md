@@ -1,3 +1,3 @@
-# Analysis Agent
+# Agent d’analyse
 
-The analysis agent will compare the evidence gathered, identify points of agreement and disagreement, and produce a reasoned synthesis that accounts for uncertainty.
+L’agent d’analyse comparera les éléments recueillis, identifiera leurs convergences et divergences, puis produira une synthèse argumentée qui rend compte des incertitudes.

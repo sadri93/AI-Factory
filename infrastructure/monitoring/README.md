@@ -1,3 +1,3 @@
-# Monitoring
+# Observabilité
 
-This directory will contain configuration for collecting logs, metrics, and traces, along with operational dashboards and alerts.
+Ce répertoire contiendra la configuration de collecte des journaux, métriques et traces, ainsi que les tableaux de bord et alertes d’exploitation.
