@@ -1,0 +1,6 @@
+{
+  "scenario": "task-graph-demo",
+  "name": "Installation Python reproductible",
+  "objective": "Expliquer comment uv et pip contribuent à l’installation reproductible des dépendances d’un projet Python 3.12. Comparer les mécanismes attestés par les documentations officielles.",
+  "language": "fr"
+}

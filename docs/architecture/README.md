@@ -22,6 +22,8 @@ Le noyau exécute une fonction asynchrone qui produit un résultat typé. La CLI
 
 La mission e-commerce réutilise le runner et Hermes pour la découverte d’URL. Elle collecte les pages publiques en parallèle et les persiste en artefacts, avant l’extraction des offres et la génération des rapports. Un autre consommateur peut relire les mêmes octets. Les scénarios locaux composent les capacités d’acquisition et d’exploitation, tandis que le runner suit les résultats et le temps d’exécution. [ADR 0005](../adr/0005-collecte-ecommerce.md) · [ADR 0006](../adr/0006-artefacts-acquisition.md)
 
+Le scénario `task-graph-demo` utilise Task Engine pour ordonnancer un graphe local statique. Le moteur exécute uniformément les fonctions asynchrones et rapporte leurs états techniques. Mission Engine fournit l’identifiant de mission, le scénario compose l’appel à Hermes et les traitements déterministes, puis qualifie et publie le résultat. [Task Engine](../../services/task-engine/README.md) · [ADR 0008](../adr/0008-task-engine-local.md)
+
 | Étape | Composant | Résultat |
 | --- | --- | --- |
 | Planification et suivi | [Mission Engine](../../services/mission-engine/) et [agent manager](../../agents/manager/) | Mission identifiée, plan, état des étapes et bilan d’exécution. |
