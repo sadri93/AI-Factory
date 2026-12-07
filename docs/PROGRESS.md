@@ -8,11 +8,12 @@
 | Cadrage du POC Hermes Agent | Documentation officielle étudiée et scénario de recherche défini. [Évaluation et scénario](architecture/README.md#poc-hermes-agent) |
 | POC Hermes-first | Lanceur CLI reproductible et rapport sourcé. Raisonnement, appels d’outils, recherche, extraction, délégation parallèle à deux enfants et MCP en lecture seule vérifiés avec le modèle OpenRouter gratuit demandé. [Résultats et mesures](poc/hermes/resultats.md) |
 | Gestion des dépendances Python | uv est l’unique gestionnaire d’AI Factory. Installation depuis `uv.lock` avec `uv sync --locked` et import de `fleet_engine` vérifiés dans un environnement Python 3.12 neuf. Le workflow CI exécute la même synchronisation. [Conventions](../AGENTS.md#python-dependencies) · [ADR 0001](adr/0001-workspace-uv.md) |
+| Noyau local de Mission Engine | Contrats Pydantic, protocole de runtime, adaptateur Hermes et CLI. La recherche d’intégrateurs tunisiens a confirmé la découverte autonome et la conservation de trois extraits malgré l’échec d’une quatrième URL. Les tests hors réseau couvrent aussi la limite murale et le fichier de résultat. [Relevé de validation](poc/hermes/mission-engine.md) |
 
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
 
 ## Cadrage du MVP Hermes-first
 
-La mission CLI a fourni deux sources officielles et un rapport en français. La vérification a relevé une citation hors du texte collecté après troncature. La sélection autonome des URL, la gestion d’erreurs partielles, la stabilité des quotas et le parcours avec preuves persistantes restent à valider. [Protocole](poc/hermes/README.md) · [Rapport vérifié](poc/hermes/rapport.md) · [ADR 0002](adr/0002-mvp-hermes-first.md)
+La mission CLI du POC a fourni deux sources officielles et un rapport en français. La vérification a relevé une citation hors du texte collecté après troncature. Le noyau enregistre les preuves d’une mission locale et rapproche les URL extraites des candidats découverts. La stabilité des quotas et le parcours de bout en bout avec réutilisation des preuves restent à mesurer. [Protocole](poc/hermes/README.md) · [Rapport vérifié](poc/hermes/rapport.md) · [ADR 0003](adr/0003-mission-engine-core.md)
 
 La synchronisation verrouillée, Pytest, les deux vérifications Ruff et la construction du package ont réussi sous Python 3.12. Un essai local avec un processus simulé a vérifié la limite murale, le masquage de la clé dans les traces et le nettoyage du profil isolé.

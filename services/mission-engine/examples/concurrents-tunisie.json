@@ -1,0 +1,7 @@
+{
+  "name": "Concurrents tunisiens dans l’intégration ERP",
+  "objective": "Repérer des concurrents qui proposent des services d’intégration ERP ou Odoo en Tunisie. Découvrir leurs sites publics, puis comparer deux entreprises si les pages extraites permettent de confirmer leur offre et leur présence en Tunisie.",
+  "language": "fr",
+  "timeout_seconds": 150,
+  "max_turns": 6
+}

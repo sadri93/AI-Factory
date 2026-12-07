@@ -2,7 +2,7 @@
 
 AI Factory est un monorepo conçu pour collecter et traiter des sources, constituer une base de connaissances et exécuter des missions de recherche et d’analyse.
 
-Le socle fournit un package Python installable, `fleet-engine`. Chaque autre composant décrit son rôle cible dans son README. [Documentation de Fleet Engine](services/fleet-engine/README.md)
+Le moteur de missions exécute une recherche locale avec Hermes Agent et enregistre son résultat structuré. Le dépôt fournit aussi le package `fleet-engine` et décrit le rôle des autres composants. [Mission Engine](services/mission-engine/README.md) · [Fleet Engine](services/fleet-engine/README.md)
 
 ## Installation locale
 
@@ -15,9 +15,9 @@ uv python install 3.12
 uv sync --locked
 ```
 
-uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe `fleet-engine` en mode éditable.
+uv sélectionne Python 3.12 à partir de `.python-version`, crée l’environnement local `.venv` et installe les packages du workspace en mode éditable.
 
-Les outils externes suivent leur procédure officielle. Le protocole du POC décrit l’installation de Hermes Agent et celle du lanceur Python d’AI Factory. [POC Hermes-first](docs/poc/hermes/README.md)
+Les outils externes suivent leur procédure officielle. Les instructions de Mission Engine décrivent l’installation séparée de Hermes Agent et l’exécution des missions depuis le monorepo. [Exécuter une mission](services/mission-engine/README.md#exécution) · [POC Hermes-first](docs/poc/hermes/README.md)
 
 ## Vérifications
 
@@ -27,7 +27,7 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 ```
 
-Le test vérifie l’import du package installé via `pytest-asyncio`. Il s’exécute localement sans accès réseau.
+La suite vérifie les contrats, l’import des packages et le parcours de la CLI avec un double du runtime Hermes. Elle s’exécute localement sans accès réseau.
 
 ## Documentation
 
@@ -36,4 +36,5 @@ Le test vérifie l’import du package installé via `pytest-asyncio`. Il s’ex
 - [Suivi de l’avancement](docs/PROGRESS.md)
 - [Architecture et responsabilités des composants](docs/architecture/README.md)
 - [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)
+- [ADR 0003 sur le noyau local et l’intégration Hermes](docs/adr/0003-mission-engine-core.md)
 - [Conventions de contribution](AGENTS.md)

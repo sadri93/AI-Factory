@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 members = [
     "ai-factory",
     "fleet-engine",
+    "mission-engine",
 ]
 
 [[package]]
@@ -14,6 +15,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fleet-engine" },
+    { name = "mission-engine" },
 ]
 
 [package.dev-dependencies]
@@ -24,7 +26,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "fleet-engine", editable = "services/fleet-engine" }]
+requires-dist = [
+    { name = "fleet-engine", editable = "services/fleet-engine" },
+    { name = "mission-engine", editable = "services/mission-engine" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -249,6 +254,17 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/37/bd/822783f1e397ccb35974250e765e7cb9b727ca0716a35b82c4be47cb9239/lxml-6.2.1-cp312-cp312-win_amd64.whl", hash = "sha256:104de12ae0c6fae326225dd5f4b04e73226378acab0e4656b151515a7ab8fff7", size = 4067467, upload-time = "2026-11-29T18:06:39.236Z" },
     { url = "https://files.pythonhosted.org/packages/88/81/72176c8ad2f45d529d925ab4ecdcba3d1f373e94671dd35f7f351cdd8d25/lxml-6.2.1-cp312-cp312-win_arm64.whl", hash = "sha256:d9d0e795cd803ee421924d7c5a60ab1d5f66ee3d105ef545935b4385be7e6bdb", size = 3810300, upload-time = "2026-11-29T18:06:40.933Z" },
 ]
+
+[[package]]
+name = "mission-engine"
+version = "0.1.0"
+source = { editable = "services/mission-engine" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2,<3" }]
 
 [[package]]
 name = "packaging"
