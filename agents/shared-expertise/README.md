@@ -38,3 +38,28 @@ Pour changer le contrat, modifier les modèles Pydantic et rejouer `uv run --loc
 ## Proposition d’amélioration
 
 Demander au bot de rédiger une proposition avec `ai-factory-learning`. Le format fixe le run, l’auteur des corrections, les preuves, le coût et un test reproductible. Retirer les données privées avant de versionner une proposition. Un challenger vérifie le lien entre le défaut et l’amélioration, puis le benchmark et la revue humaine décident de la promotion. Le catalogue des modèles conserve les conditions de mesure, les limites et l’état de déploiement. [Format](skills/ai-factory-learning/references/experience.md) · [Catalogue](../../docs/poc/shared-expertise/modeles.md)
+
+## Version 1.1 et vérification stricte
+
+Publier les fichiers de la bibliothèque avec leur structure de répertoires. La version 1.1 place les skills sous `~/ai-factory-expertise/v1.1.0/skills` et les vérificateurs Python au niveau supérieur. Les profils 1.0 conservent leur chemin. Dans la publication 1.1, archiver l’arbre Git `agents/shared-expertise` plutôt que son sous-arbre `skills`. L’exécution de l’adaptateur utilise les dépendances uv verrouillées du workspace.
+
+Le mode strict reçoit un plan de paquets défini avant le run. Par exemple `{"packets":[{"id":"A","locators":["record:A01"]},{"id":"B"}]}` précise la source attendue là où elle est connue. Le contrôle exige les paquets, les originaux et la revue. Il refuse les ajouts sans paquet, le passage d’un périmètre partiel à complet et toute modification des affirmations ou des références après revue. Un changement de statut vers une réserve conserve la même affirmation et le même verdict.
+
+```shell
+uv run --locked python agents/shared-expertise/evidence.py check report.json \
+  --scope A --scope B --strict-plan plan.json \
+  --packet packet-a.json --packet packet-b.json --sources sources.json --review review.json
+```
+
+Pour rendre le même contrôle disponible à un profil Hermes, ajouter le serveur stdio avec une seule opération. Remplacer les chemins par ceux de la publication et du workspace. Le script ne lit aucun fichier métier et n’accède à aucun réseau. Le modèle lui fournit le bundle et conserve les sorties originales pour une vérification indépendante.
+
+```yaml
+mcp_servers:
+  evidence:
+    command: /chemin/vers/uv
+    args: [run, --locked, --project, /chemin/vers/AI-FACTORY, python, /chemin/vers/v1.1.0/evidence_mcp.py]
+    tools:
+      include: [validate_evidence]
+```
+
+Le plafond natif du contrat est de 16 observations. Pour un scope plus grand, prévoir des paquets distincts avec des identifiants stables et un point de reprise. Le nombre d’observations par paquet doit tenir dans les sorties des Workers et la fenêtre de synthèse du Manager. Un lot dont le paquet a été tronqué reste partiel. [Comparaison v1.0 et v1.1](../../docs/poc/shared-expertise/execution/README.md)

@@ -254,17 +254,42 @@ def test_native_parallel_delegation_and_review(tmp_path: Path) -> None:
             )
             profile = tmp_path / "profiles/sales-intelligence"
             config_path = profile / "config.yaml"
-            config = config_path.read_text()
-            config = (
-                config.replace("qwen3-4b", "fixture-manager")
-                .replace(":18644", f":{server.server_port}")
-                .replace("~/ai-factory-expertise/v1.0.0", str(EXPERTISE / "skills"))
-                .replace("[web, skills, delegation]", "[skills, delegation]")
-                .replace(
-                    "  backend: default", "  backend: default\n  model: fixture-worker"
-                )
-            )
-            config_path.write_text(config, encoding="utf-8")
+            # Use a complete local-only config rather than inheriting future paid routes.
+            config = {
+                "model": {
+                    "provider": "custom",
+                    "default": "fixture-manager",
+                    "base_url": f"http://127.0.0.1:{server.server_port}/v1",
+                    "context_length": 65536,
+                },
+                "fallback_providers": [],
+                "platform_toolsets": {"cli": ["skills", "delegation"]},
+                "agent": {"max_turns": 12, "run_budget_seconds": 60},
+                "compression": {"enabled": False},
+                "auxiliary": {
+                    "title_generation": {"enabled": False},
+                    "background_review": {"enabled": False},
+                },
+                "memory": {"memory_enabled": False, "user_profile_enabled": False},
+                "skills": {
+                    "external_dirs": [str(EXPERTISE / "skills")],
+                    "auto_load": ["tech-mission-sourcing", "ai-factory-research"],
+                    "project_discovery": False,
+                    "write_approval": True,
+                },
+                "curator": {"enabled": False},
+                "delegation": {
+                    "model": "fixture-worker",
+                    "max_iterations": 5,
+                    "max_concurrent_children": 2,
+                    "oneshot_max_children": 4,
+                    "orchestrator_enabled": False,
+                    "child_timeout_seconds": 45,
+                    "fallback_providers": [],
+                },
+                "tools": {"tool_search": {"enabled": "off"}},
+            }
+            config_path.write_text(json.dumps(config), encoding="utf-8")
             result = subprocess.run(
                 ["hermes", "-p", "sales-intelligence", "chat", "-q", BRIEF, "--quiet"],
                 env=env,
