@@ -15,14 +15,19 @@ def read_records(text: str) -> list[dict[str, str]]:
     lines = text.strip().splitlines()
     if lines and lines[0].startswith("```") and lines[-1] == "```":
         lines = lines[1:-1]
-    reader = csv.DictReader(io.StringIO("\n".join(lines)))
+    reader = csv.DictReader(io.StringIO("\n".join(lines)), strict=True)
     if tuple(reader.fieldnames or ()) != FIELDS:
         raise ValueError("Unexpected CSV header")
     records = []
-    for row in reader:
-        if None in row or not all(row.values()):
-            raise ValueError("Incomplete or malformed CSV row")
-        records.append({field: value.strip() for field, value in row.items()})
+    try:
+        for row in reader:
+            if None in row or not all(
+                value and value.strip() for value in row.values()
+            ):
+                raise ValueError("Incomplete or malformed CSV row")
+            records.append({field: value.strip() for field, value in row.items()})
+    except csv.Error as exc:
+        raise ValueError("Malformed CSV") from exc
     return records
 
 
@@ -30,12 +35,17 @@ def score(
     reference: list[dict[str, str]], actual: list[dict[str, str]]
 ) -> dict[str, object]:
     expected = {row["id"]: row for row in reference}
+    if not expected or len(expected) != len(reference):
+        raise ValueError("Reference must contain unique IDs and at least one row")
     occurrences = Counter(row["id"] for row in actual)
     answers = {row["id"]: row for row in actual if occurrences[row["id"]] == 1}
     include = [row for row in actual if row["kind"] in VERIFIED]
     retained = [row for row in expected.values() if row["kind"] in VERIFIED]
     relevant = [
-        row for row in include if expected.get(row["id"], {}).get("kind") == row["kind"]
+        row
+        for row in include
+        if row["id"] in answers
+        and expected.get(row["id"], {}).get("kind") == row["kind"]
     ]
     expected_groups = {row["canonical"] for row in retained}
     matched_groups = {expected[row["id"]]["canonical"] for row in relevant}

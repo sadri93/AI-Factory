@@ -1,5 +1,5 @@
 name: sales-intelligence
-version: 0.2.0
+version: 0.3.0
 description: "Read-only sourcing and verification of French freelance tech missions"
 hermes_requires: ">=0.23.6"
 env_requires:

@@ -35,6 +35,7 @@ La suite vérifie les contrats, l’import des packages et le parcours de la CLI
 - [Feuille de route](docs/ROADMAP.md)
 - [Suivi de l’avancement](docs/PROGRESS.md)
 - [Architecture et responsabilités des composants](docs/architecture/README.md)
+- [Expertise partagée et déploiement des skills](agents/shared-expertise/README.md)
 - [ADR 0010 sur le premier cas d'usage commercial](docs/adr/0010-premier-cas-usage-commercial.md)
 - [ADR 0009 sur le runtime Hermes](docs/adr/0009-hermes-runtime.md)
 - [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)

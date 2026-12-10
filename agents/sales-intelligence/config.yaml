@@ -5,8 +5,8 @@ model:
   context_length: 65536
 fallback_providers: []
 platform_toolsets:
-  cli: [web, skills]
-  api_server: [web, skills]
+  cli: [web, skills, delegation]
+  api_server: [web, skills, delegation]
 agent:
   max_turns: 12
   run_budget_seconds: 240
@@ -24,11 +24,25 @@ memory:
   memory_enabled: false
   user_profile_enabled: false
 skills:
-  auto_load: [tech-mission-sourcing]
+  auto_load: [tech-mission-sourcing, ai-factory-research, ai-factory-supervision, ai-factory-model-routing]
+  external_dirs: [~/ai-factory-expertise/v1.0.0]
   project_discovery: false
   write_approval: true
 curator:
   enabled: false
+delegation:
+  backend: default
+  max_iterations: 5
+  max_concurrent_children: 2
+  oneshot_max_children: 4
+  max_spawn_depth: 1
+  orchestrator_enabled: false
+  child_timeout_seconds: 45
+  auto_resume: false
+  fallback_providers: []
+tools:
+  tool_search:
+    enabled: "off"
 web:
   backend: firecrawl
   provider_tier:
