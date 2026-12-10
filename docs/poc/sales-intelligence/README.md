@@ -25,7 +25,7 @@ Le rapport présente pour chaque opportunité son intitulé, le type (mission ex
 
 ## Exécuter depuis le profil Hermes
 
-Après [installation](../../../agents/sales-intelligence/README.md), ouvrir un shell à la racine du dépôt. Les commandes Bash requièrent `curl` et `jq`. Le jeton est lu depuis le profil dédié et les fichiers du run sont privés, hors dépôt.
+Après [installation et préparation de l'API Runs](../../../agents/sales-intelligence/README.md#accès-à-lapi-runs-pour-lévaluation), ouvrir un shell à la racine du dépôt. L'exemple utilise le port du gateway d'évaluation autonome. Avec une API partagée, adapter `api` au port du gateway et au préfixe `/p/sales-intelligence/v1`. Les commandes Bash requièrent `curl` et `jq`. Le jeton est lu depuis le profil dédié et les fichiers du run sont privés, hors dépôt.
 
 ```bash
 umask 077

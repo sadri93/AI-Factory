@@ -41,7 +41,7 @@ web:
 security:
   allow_private_urls: false
 gateway:
-  standalone: true
+  standalone: false
   api_server:
     enabled: true
     host: 127.0.0.1

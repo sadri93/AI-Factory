@@ -6,7 +6,7 @@ Le premier agent de sourcing doit disposer d'un profil versionné, activable et 
 
 ## Décision
 
-Versionner les distributions dans `agents/` et les protocoles, briefs et mesures sous `docs/poc/`. La spécialisation s'installe depuis le répertoire de la distribution au commit choisi. Le profil commercial utilise son propre gateway en boucle locale. Exécuter les évaluations via Runs et vérifier les résultats dans les sessions et les sources. [Distribution Sales Intelligence](../../agents/sales-intelligence/README.md) · [Protocole](../poc/sales-intelligence/README.md)
+Versionner les distributions dans `agents/` et les protocoles, briefs et mesures sous `docs/poc/`. La spécialisation s'installe depuis le répertoire de la distribution au commit choisi. Les profils et leurs sessions restent distincts sur le gateway partagé de Desktop. Pour une évaluation Runs, utiliser l'API partagée avec son préfixe de profil ou un gateway local temporaire si le gateway partagé ne publie pas l'API. Vérifier les résultats dans les sessions et les sources. [Distribution Sales Intelligence](../../agents/sales-intelligence/README.md) · [Protocole](../poc/sales-intelligence/README.md)
 
 Pour une distribution dans un monorepo, le chemin local donne à l'installateur le répertoire qui contient le manifeste. Un export de profil fige une instance installée et exigerait un nouvel export pour chaque évolution du profil. La distribution rend les modifications de configuration et de skill lisibles dans les diffs Git.
 
