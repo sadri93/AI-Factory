@@ -90,6 +90,8 @@ Les durées comprennent le démarrage Hermes. Les tokens proviennent des compteu
 
 Sur les 16 missions uniques, la délégation conserve les 4 sous la cible, 3 au-dessus, 3 dans la cible, 2 qui la chevauchent, 3 sans budget et la mission au tarif invérifiable. Les modèles payants isolés ont chacun conservé 15/16 missions. Le même cas E24 manque à chaque passage mono. Les modèles ont correctement identifié son TJM inférieur à la cible et ont écarté le profil React Native transférable. Ces sorties seules ne montrent pas que le prix a causé l’exclusion. DeepSeek a aussi commis des erreurs sur deux rôles de publication et un statut tarifaire. Chaque enfant délégué a traité une moitié distincte. Les démarrages étaient quasi simultanés, puis Gemini a consolidé les preuves. La qualification des contacts de ce lot repose sur des preuves fictives.
 
+L’attribution des découvertes, extractions et qualifications est détaillée dans la [capitalisation](../../../research/capitalisation-sales-intelligence.md). Les URL d’ancrage fournies au prompt ne démontrent pas à elles seules une découverte autonome.
+
 ## Comparaison en conditions réelles
 
 | Variante | Fiches déclarées / validées après revue | Appels LLM / outils | Tokens entrée / sortie | Durée | Coût USD | USD par fiche validée |
@@ -113,7 +115,7 @@ Les 27 reçus des générations reliées aux traces totalisent **0,234086 USD**,
 
 ## Recherche élargie et sources
 
-La revue commerciale a classé **51 candidats** en **22 opportunités vérifiées**, 8 à confirmer, 19 exclusions motivées et 2 doublons. Elle a confirmé 10 missions et projets freelance, 11 recrutements et 1 signal. Les deux clients finaux nommés sur des besoins freelance sont Swan et Veolia. La revue a identifié 11 entreprises distinctes, dont 8 publient au moins un besoin ou un signal pour leur propre organisation. Sept entrées de contacts et de pistes professionnelles sont conservées en privé. Quatre correspondent à des contacts nommés et reliés à une annonce, dont trois contacts de fiche sans intitulé exact ni employeur confirmé. Trois pistes chez Dolead ont une fonction et un lien avec le recrutement indiqués par l’employeur, avec identité complète à vérifier. Les 10 premiers angles d’approche figurent dans le rapport privé. Aucun contact n’a été sollicité.
+Codex a réalisé la revue commerciale élargie et a classé **51 candidats** en **22 opportunités vérifiées**, 8 à confirmer, 19 exclusions motivées et 2 doublons. Elle a confirmé 10 missions et projets freelance, 11 recrutements et 1 signal. Les deux clients finaux nommés sur des besoins freelance sont Swan et Veolia. La revue a identifié 11 entreprises distinctes, dont 8 publient au moins un besoin ou un signal pour leur propre organisation. Sept entrées de contacts et de pistes professionnelles sont conservées en privé. Quatre correspondent à des contacts nommés et reliés à une annonce, dont trois contacts de fiche sans intitulé exact ni employeur confirmé. Trois pistes chez Dolead ont une fonction et un lien avec le recrutement indiqués par l’employeur, avec identité complète à vérifier. Les 10 premiers angles d’approche figurent dans le rapport privé. Aucun contact n’a été sollicité.
 
 | Source | Contribution et usage |
 | --- | --- |

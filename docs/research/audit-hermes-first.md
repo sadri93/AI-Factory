@@ -130,3 +130,7 @@ Le relevé couvre `origin/main` à la fusion de la PR nº 12. Les squelettes doc
 [ecommerce-plugin]: https://github.com/NousResearch/hermes-agent/blob/v0.23.6/plugin-catalog/ecommerce-product-research.yaml
 [marketing]: https://github.com/coreyhaines31/marketingskills
 [pr12]: https://github.com/sadri93/AI-Factory/pull/12
+
+## Capitalisation Sales Intelligence
+
+Les essais avancés démontrent la délégation native hétérogène et révèlent des pertes de consolidation et des preuves insuffisantes. Les résultats de recherche élargie sont attribués à Codex après revue. Le profil Desktop utilise Qwen local, distinct des profils expérimentaux. Les métriques, limites et expériences proposées sont détaillées dans la [capitalisation Sales Intelligence](capitalisation-sales-intelligence.md).

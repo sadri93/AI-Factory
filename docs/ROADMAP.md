@@ -13,3 +13,7 @@ Les étapes partent d'un usage local par un freelance senior React, TypeScript e
 | **6. Réutilisation métier** | Configurer un deuxième secteur en changeant les critères, les sources et les skills métier. | Vérifier les mêmes invariants de provenance, qualité, coût et validation humaine sur le nouveau secteur. |
 
 Le suivi des jalons livrés et des limites observées est tenu dans le [journal d'avancement](PROGRESS.md).
+
+## Capitalisation de l’expertise
+
+La comparaison avancée a été réalisée sur un lot fermé et un périmètre web borné. Avant adoption quotidienne, expérimenter un reviewer indépendant, le contrôle des transmissions des enfants, la conservation des preuves, le routage économique avec escalade et la validation déterministe. Renforcer les métriques et les tests du scoreur, puis comparer les résultats et les coûts avec des sources autorisées. Les capacités démontrées, hypothèses et manques sont détaillés dans la [capitalisation du benchmark](research/capitalisation-sales-intelligence.md).
