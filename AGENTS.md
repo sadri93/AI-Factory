@@ -47,7 +47,7 @@ Verify availability against the installed Hermes version, official documentation
 - Annotate function parameters and return types, including in tests. Prefer precise types over `Any` and handle optional values explicitly. Ruff checks annotation conventions. Review type consistency during code review.
 - Validate external data with Pydantic at component boundaries. Use typed structures in internal logic.
 - Separate network and storage I/O from business logic. Pass external dependencies through explicit interfaces when multiple implementations or a test double are needed.
-- Have components communicate through public interfaces and keep the dependency graph acyclic. Use `shared-models` for contracts shared by multiple components and `shared-utils` for generic utilities.
+- Have components communicate through public interfaces and keep the dependency graph acyclic. Keep contracts and utilities with their owner until multiple components need to share them.
 - Use `asyncio` for concurrent I/O. Keep blocking operations off the event loop and set explicit timeouts for external calls.
 
 ## Tests and checks

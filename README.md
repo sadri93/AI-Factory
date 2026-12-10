@@ -1,8 +1,8 @@
 # AI Factory
 
-AI Factory intègre Hermes Agent pour les missions d'intelligence commerciale et de recherche. Le tableau de bord React soumet un brief en langage naturel dans l'API native de Hermes et affiche l'exécution et le rapport. [Démarrer le profil Hermes](infrastructure/hermes/README.md) · [Tableau de bord](apps/dashboard/README.md)
+AI Factory est une infrastructure pour créer et exécuter des agents spécialisés sur Hermes Agent. Son premier cas d'usage vise la découverte et la qualification de missions pour un freelance senior React, TypeScript et Node.js. Le tableau de bord React soumet un brief à l'API native de Hermes et affiche l'exécution et le rapport. [Démarrer le profil Hermes](infrastructure/hermes/README.md) · [Tableau de bord](apps/dashboard/README.md)
 
-La CLI de référence conserve la collecte déterministe et les preuves locales pour comparer les résultats et relire les captures. [Mission Engine](services/mission-engine/README.md) · [Audit Hermes First](docs/research/audit-hermes-first.md)
+Le POC commercial est cadré pour la prochaine PR. La CLI de référence conserve la collecte déterministe et la relecture des preuves locales. [Protocole commercial](docs/poc/sales-intelligence/README.md) · [Référence e-commerce](docs/legacy/ecommerce/README.md)
 
 ## Installation locale
 
@@ -35,6 +35,7 @@ La suite vérifie les contrats, l’import des packages et le parcours de la CLI
 - [Feuille de route](docs/ROADMAP.md)
 - [Suivi de l’avancement](docs/PROGRESS.md)
 - [Architecture et responsabilités des composants](docs/architecture/README.md)
+- [ADR 0010 sur le premier cas d'usage commercial](docs/adr/0010-premier-cas-usage-commercial.md)
 - [ADR 0009 sur le runtime Hermes](docs/adr/0009-hermes-runtime.md)
 - [ADR 0001 sur le workspace uv](docs/adr/0001-workspace-uv.md)
 - [ADR 0003 sur le noyau local et l’intégration Hermes](docs/adr/0003-mission-engine-core.md)

@@ -43,7 +43,7 @@ Depuis la racine, créer une entrée temporaire avec le même brief et les requ�
 
 ```sh
 benchmark_dir="$(mktemp -d)"
-jq --rawfile brief docs/poc/hermes/chaussures-tunisie.txt '
+jq --rawfile brief docs/legacy/ecommerce/chaussures-tunisie.txt '
   .name = "Chaussures de sport en Tunisie"
   | .objective = $brief
   | .ecommerce.site_limit = 10
@@ -52,7 +52,7 @@ jq --rawfile brief docs/poc/hermes/chaussures-tunisie.txt '
       "chaussures sport promotions Tunisie soldes baskets magasin",
       "chaussures running acheter en Tunisie site catalogue dinars"
     ]
-' services/mission-engine/examples/ecommerce-tunisie.json > "$benchmark_dir/mission.json"
+' services/mission-engine/examples/legacy/ecommerce-tunisie.json > "$benchmark_dir/mission.json"
 
 uv sync --locked
 uv run --locked mission-engine "$benchmark_dir/mission.json" --output-dir "$benchmark_dir/results"

@@ -1,6 +1,6 @@
 # Mission Engine
 
-Ce composant sert de CLI de référence pour la collecte et la relecture des preuves. Le mode interactif du dashboard utilise l’API de Hermes. [ADR Hermes First](../../docs/adr/0009-hermes-runtime.md)
+Ce composant est gelé comme CLI de référence pour la collecte et la relecture des preuves. Le POC commercial passe par le mode interactif du dashboard et l'API Hermes. [ADR 0010](../../docs/adr/0010-premier-cas-usage-commercial.md)
 
 Le runner chronomètre une exécution asynchrone et reçoit son résultat typé. Le noyau `mission_engine` expose les capacités réutilisables et le registre de scénarios. La CLI de `mission_engine_demos` compose les démonstrations de recherche et d’e-commerce, qualifie leurs résultats et publie leurs rapports. [ADR 0003](../../docs/adr/0003-mission-engine-core.md) · [ADR 0007](../../docs/adr/0007-registre-scenarios.md)
 
@@ -46,12 +46,14 @@ Les traces d’outils vérifient que chaque URL exploitée est issue des candida
 
 ## Mission e-commerce tunisienne
 
+Ce scénario sert de référence historique. [Benchmarks e-commerce](../../docs/legacy/ecommerce/README.md)
+
 ```sh
 uv sync --locked
-uv run --locked mission-engine services/mission-engine/examples/ecommerce-tunisie.json
+uv run --locked mission-engine services/mission-engine/examples/legacy/ecommerce-tunisie.json
 ```
 
-Le bloc `ecommerce` active la collecte de fiches ou catalogues publics. La mission fournie cible les smartphones et accessoires. Elle transmet quatre requêtes de recherche à l’outil natif de Hermes, qui découvre les URL. Ce mode utilise Firecrawl et consomme zéro token LLM. Sans `search_queries`, Hermes formule les requêtes à partir de l’objectif avec le modèle configuré. Le rapport comptabilise alors les métriques LLM retournées par Hermes. [Relevé de validation](../../docs/poc/hermes/ecommerce-tunisie.md)
+Le bloc `ecommerce` active la collecte de fiches ou catalogues publics. La mission fournie cible les smartphones et accessoires. Elle transmet quatre requêtes de recherche à l’outil natif de Hermes, qui découvre les URL. Ce mode utilise Firecrawl et consomme zéro token LLM. Sans `search_queries`, Hermes formule les requêtes à partir de l’objectif avec le modèle configuré. Le rapport comptabilise alors les métriques LLM retournées par Hermes. [Relevé de validation](../../docs/legacy/ecommerce/ecommerce-tunisie.md)
 
 Le moteur retient une URL découverte par domaine marchand en `.tn`, dans l’ordre des résultats, avec un objectif de cinq domaines ayant fourni des produits. `site_limit` règle la taille de l’échantillon entre 5 et 15 (12 par défaut). `concurrency` borne les sites simultanés entre 1 et 8 (5 par défaut). La découverte dispose des deux tiers du délai global et chaque site a jusqu’à 20 secondes pour la collecte HTTP. Les requêtes directes portent l’identifiant `AIFactory`. Le moteur vérifie `robots.txt` avant la page et après un changement d’origine lors d’une redirection. Il conserve l’URL complète, y compris ses paramètres. Un refus, une politique impossible à vérifier ou une redirection hors du site est enregistré sans relance sur une autre URL.
 
@@ -85,4 +87,4 @@ Les artefacts sont stockés à côté du rapport, sous `<run_id>.artifacts/<arti
 
 ## Vérification
 
-`uv run --locked pytest services/mission-engine` couvre les contrats, la CLI, la collecte parallèle, les refus d’accès, les réponses tronquées et la concordance des rapports, avec des doubles de Hermes et des sites. Les exemples permettent de vérifier séparément l’intégration réseau réelle. [Recherche de concurrents](../../docs/poc/hermes/mission-engine.md) · [Collecte e-commerce](../../docs/poc/hermes/ecommerce-tunisie.md)
+`uv run --locked pytest services/mission-engine` couvre les contrats, la CLI, la collecte parallèle, les refus d’accès, les réponses tronquées et la concordance des rapports, avec des doubles de Hermes et des sites. Les exemples permettent de vérifier séparément l’intégration réseau réelle. [Recherche de concurrents](../../docs/poc/hermes/mission-engine.md) · [Collecte e-commerce](../../docs/legacy/ecommerce/ecommerce-tunisie.md)

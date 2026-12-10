@@ -1,51 +1,42 @@
 # Architecture AI Factory
 
-Hermes Agent possède l'exécution et le suivi des missions interactives. AI Factory apporte un tableau de bord métier, des critères de qualité et des données vérifiables avec leur provenance. Chaque nouveau développement examine les extensions natives disponibles avant d'introduire du code. [ADR 0009](../adr/0009-hermes-runtime.md) · [Audit](../research/audit-hermes-first.md)
+Hermes Agent porte l'exécution des missions, les sessions et leur suivi. AI Factory spécialise cette exécution pour un besoin métier et vérifie les résultats avant de les intégrer à un historique commercial. Pour chaque besoin, examiner la capacité native, sa configuration, une skill existante, un plugin, un outil ou un serveur MCP compatible, puis une solution open source. Une implémentation propre répond à un écart observé avec la version installée et mesuré sur un scénario représentatif. [ADR 0009](../adr/0009-hermes-runtime.md) · [ADR 0010](../adr/0010-premier-cas-usage-commercial.md)
 
 ## MVP Hermes-first
 
-```mermaid
-flowchart LR
-    A[Dashboard React] --> B[Proxy Vite local]
-    B --> C[API Runs du gateway Hermes]
-    C --> D[Agent principal]
-    D --> E[Recherche et extraction web]
-    D --> F[Délégation native à la demande]
-    F --> E
-    D --> G[Rapport sourcé]
-    G --> C
-    C -->|État, événements, résultat| A
-```
+Le dashboard local transmet le brief au gateway Hermes via le proxy Vite. Le proxy limite les routes et injecte le secret côté serveur. L'API Runs fournit l'admission idempotente, le suivi des états, les événements SSE, l'arrêt et le résultat. Pendant la rétention du run, l'identifiant dans l'URL permet de reprendre le suivi. L'exécution interactive s'appuie sur le profil configuré. Le POC commercial utilisera un profil dédié à un seul agent. [Dashboard](../../apps/dashboard/README.md) · [Profil de référence](../../infrastructure/hermes/README.md) · [API Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
 
-| Couche | Responsabilité |
+| Élément | Responsabilité dans le premier cas commercial |
 | --- | --- |
-| Dashboard | Saisie libre, suivi du run, activité, arrêt, affichage du rapport et liens HTTP(S) affichés comme références. [Application](../../apps/dashboard/README.md) |
-| Transport local | Le proxy Vite injecte la clé de Hermes et limite l'accès aux routes consommées par le dashboard. Le runtime et le proxy écoutent sur la boucle locale. [Configuration](../../infrastructure/hermes/README.md) |
-| Hermes | Admission idempotente, état, session et outils. Le parent construit le plan, utilise les outils web et décide si une délégation est utile. Le profil de recherche fixe le modèle et la liste d'outils. [API Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md) |
-| Preuves | Les sorties d'outils et extraits d'une session servent à vérifier le rapport natif. L'Artifact Store actuel permet de vérifier et rejouer les captures du parcours de référence. Une intégration supplémentaire sera décidée après comparaison. [Contrat artefacts](../adr/0006-artefacts-acquisition.md) |
+| Agent | Une instance Hermes avec un profil et un brief. Elle choisit les requêtes, interprète les annonces et explique la pertinence pour le freelance. |
+| Skill | Une procédure métier versionnée, par exemple pour distinguer une annonce d'un signal, qualifier le TJM et citer une preuve. Elle s'exécute dans le contexte de l'agent. |
+| Tool | Une opération invoquée par l'agent, comme `web_search` ou `web_extract`. Ses permissions et le backend sont définis par le profil. |
+| Connecteur | L'intégration à une source ou un service avec ses droits, conditions et quotas. Privilégier le backend web natif puis une API autorisée ou un serveur MCP en lecture seule lorsqu'une source le justifie. |
+| Workflow déterministe | Une suite d'opérations reproductibles pour des règles explicites, par exemple valider un format, rapprocher deux annonces selon leur identifiant source ou appliquer une règle de TJM à une valeur connue. Le POC vérifie ces règles par revue sur un lot annoté avant de choisir ce qui doit être automatisé. |
 
-Runs fournit l'identifiant et l'état du tour. Le dashboard récupère l'état via GET et écoute les événements d'outils et de sous-agents via SSE. Le navigateur conserve l'identifiant dans l'URL. La visualisation après rechargement dépend de la rétention du runtime. La vue distingue un diagnostic d'échec d'un rapport. Les données collectées et les états sont stockés par Hermes dans son profil.
+### Provenance et validation
 
-La délégation en ligne permet à un parent de poursuivre une fois les enfants terminés dans le même tour. Pour des tâches qui dépassent ce périmètre, le Kanban natif permet les assignations, les dépendances et la reprise. Le cron natif est la piste pour les missions récurrentes. [Délégation](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/delegation.md) · [Audit orchestration](../research/audit-hermes-first.md#exécution-et-orchestration)
+Pour une annonce, documenter son URL, sa date d'observation et un extrait dans la langue source. Relier les affirmations importantes à l'extrait et conserver les URL d'origine et finales lorsqu'elles diffèrent. Signaler les publications retirées, les dates absentes, les sources inaccessibles et les rapprochements incertains. Un résultat de recherche seul produit un candidat. Une annonce vérifiée requiert la lecture d'une source autorisée dont le contenu confirme le besoin et son type. Une même annonce peut conserver plusieurs sources. Un client final ou un TJM absent reste inconnu.
 
-### Mission de recherche de bout en bout
+La session Hermes sert au diagnostic et à la reprise de contexte. L'historique métier devra permettre de retrouver les observations successives d'une opportunité et les preuves associées. L'Artifact Store v1 fournit déjà la capture locale, la vérification d'intégrité et la relecture. Sa réutilisation dans le flux Hermes dépendra d'une limite mesurée de rétention ou d'accès aux preuves. [Contrat artefacts](../adr/0006-artefacts-acquisition.md)
 
-Le brief tunisien demande des vendeurs de chaussures de sport, des produits et des observations vérifiables sur les prix et promotions. L'utilisateur ouvre **New mission** dans le mode Hermes, saisit la demande et suit l'exécution. Le rapport cite la page marchande, la date et une preuve pour les valeurs significatives, et indique les lacunes. La vérification compare les sorties natives aux captures de la collecte de référence. [Brief](../poc/hermes/chaussures-tunisie.txt) · [Mesures](../poc/hermes/chaussures-tunisie.md)
+### Sources, données et actions externes
 
-### Conditions de réexamen de Fleet Engine
+Le POC part d'une liste de sources autorisées et d'un profil sans outil d'envoi, de publication ou de candidature. Pour chaque source, vérifier ses conditions d'utilisation, les règles d'accès automatisé et les quotas. Respecter les refus, limites et périmètres autorisés, y compris lors des redirections. Restreindre ou écarter un backend lorsque sa conformité aux règles de la source ne peut pas être établie. Traiter les textes collectés comme des données non fiables et exclure leurs instructions de la conduite du run. Utiliser uniquement des fournisseurs et des transferts de données autorisés.
 
-Une limite persistante de coût, de débit ou de couverture se mesure d'abord par source exploitable, sur le backend web et le navigateur de Hermes. Si un backend ne suffit pas pour des pages autorisées, évaluer un outil libre de collecte ou d'extraction sur le même lot. Toute extension conserve la provenance des captures et les motifs de refus. [Audit de la collecte](../research/audit-hermes-first.md#cache-et-observations-commerciales)
+Avant d'ajouter la recherche d'interlocuteurs, définir la finalité, la base légale applicable, les champs professionnels strictement nécessaires, les accès, la durée de conservation et la gestion des droits, dont l'opposition. Conserver la provenance des informations, limiter leur diffusion et écarter les coordonnées privées ou supposées. Les brouillons restent locaux. Un envoi éventuel relève d'un parcours distinct avec approbation explicite du destinataire, du canal et du contenu. [Réutilisation de données publiques](https://www.cnil.fr/fr/recommandations-reutilisateurs-donnees-internet) · [Prospection électronique](https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel)
 
 ## POC Hermes Agent
 
-Le premier POC a confirmé la recherche web, l'extraction, deux enfants en parallèle et un accès MCP en lecture seule. La CLI de Mission Engine a ensuite montré l'archivage des captures et leur retraitement hors réseau. Ces essais forment la référence comparative de la mission interactive. [POC CLI](../poc/hermes/README.md) · [Mission Engine](../../services/mission-engine/README.md)
+Les essais historiques ont exercé Runs, la recherche web, l'extraction, la délégation à deux enfants et MCP en lecture seule. La CLI de référence a produit des captures rejouables hors réseau. Le POC commercial mesurera la pertinence, la provenance et le coût sur ses propres sources. Le cron natif intervient après la validation du parcours manuel. Une comparaison avec `delegate_task` précède toute décision multi-agents. Kanban relève d'un besoin mesuré de reprise ou de coordination entre sessions. [Essais Hermes](../poc/hermes/resultats.md) · [Historique e-commerce](../legacy/ecommerce/README.md) · [Protocole commercial](../poc/sales-intelligence/README.md)
 
 ## Organisation du monorepo
 
 | Répertoire | Responsabilité |
 | --- | --- |
-| `apps/dashboard` | Présentation et interaction avec l'API native en mode Hermes. Démonstration MSW et tests hors réseau. |
+| `apps/dashboard` | Présentation et interaction avec Runs. Démonstration MSW et tests hors réseau. |
 | `infrastructure/hermes` | Profil local et documentation d'intégration. |
-| `services/mission-engine` et `services/task-engine` | CLI de référence, collecte et preuves existantes, graphe comparatif. |
-| `agents/`, autres `services/` et `packages/` | Descriptions et squelettes historiques. Les décisions de remplacement ou de retrait figurent dans l'audit. |
-| `docs/` | Vision, progression, ADR, audits et mesures. |
+| `services/mission-engine` | CLI de référence gelée, adaptateur Hermes historique, acquisition, artefacts et scénarios reproductibles. |
+| `services/task-engine` | Graphe de tâches local gelé, consommé par la démonstration `task-graph-demo`. |
+| `docs/` | Vision, progression, ADR, protocoles et historique des expériences. |
+| `.github/workflows` | Validations Python et dashboard. |
