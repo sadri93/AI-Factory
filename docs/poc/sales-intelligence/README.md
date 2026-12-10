@@ -1,5 +1,7 @@
 # POC de découverte de missions freelance
 
+Cette page conserve le premier protocole et ses mesures historiques. Le benchmark avancé élargit la découverte et conserve toute opportunité pertinente, quel que soit son TJM. [Benchmark avancé](advanced/README.md)
+
 L'évaluation soumet un brief à l'API native Runs du profil `sales-intelligence`. Le freelance renseigne ses critères personnels hors dépôt. Pour l'essai daté, le brief fixe le périmètre France et les compétences React, TypeScript et Node.js. Le TJM cible, la préférence de télétravail et la région sont ouverts. [Installation du profil](../../../agents/sales-intelligence/README.md) · [Brief](brief.txt) · [Résultats](resultats.md)
 
 ## Capacités natives à utiliser

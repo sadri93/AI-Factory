@@ -1,0 +1,1 @@
+Delegate once in a single batch to two children, one per workstream. Pass all authorized URLs and the output contract in context, share no unrelated data. Then verify and consolidate.

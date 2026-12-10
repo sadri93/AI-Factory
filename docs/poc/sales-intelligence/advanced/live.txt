@@ -1,0 +1,13 @@
+Live comparison, France, observation date 2026-12-10 Europe/Paris. Same discovery scope for mono and delegated runs. Workstream A: public /offres-freelance and /mission-* on www.freelance-informatique.fr. Workstream B: public employer detail pages under /Iliad-Free/, /SopraSteria1/ and /ALTEN/ on jobs.smartrecruiters.com. Search each workstream once, limit 4 hits. Use only these public detail paths, no account, application links, mirrors or hosts outside scope. If discovery gives no usable details, use the relevant public anchor URLs below. Read up to 3 details per stream, in one web_extract call per stream using char_limit 3800. Stop on access denial. Never qualify from a search snippet or category alone. Do not retry failed pages.
+
+A anchors:
+https://www.freelance-informatique.fr/mission-tech-lead-gestion-des-flux-sur-niort-261130I001
+https://www.freelance-informatique.fr/mission-ai-developer-sur-lille-261127C003
+https://www.freelance-informatique.fr/mission-developpeur-python-react-sur-paris-13eme-261130B003
+
+B anchors:
+https://jobs.smartrecruiters.com/Iliad-Free/744000165252669
+https://jobs.smartrecruiters.com/SopraSteria1/744000135670718
+https://jobs.smartrecruiters.com/ALTEN/744000110382096
+
+Return a JSON object with verified, pending and excluded arrays. Each verified entry contains url, name, kind (freelance, recruitment or signal), location, publisher_role, technical, commercial, finance, daily_eur_min, daily_eur_max, date, and short proof. State distinctly whether a date is publication, update or start. Retain all verified leads even if not shortlisted. Return null for unproven fields and do not invent facts or contacts.

@@ -1,0 +1,54 @@
+{
+  "model": {
+    "provider": "openrouter",
+    "default": "deepseek/deepseek-v4.1-flash-1017",
+    "context_length": 65536
+  },
+  "fallback_providers": [],
+  "provider_routing": {
+    "only": ["deepinfra/fp8"],
+    "allow_fallbacks": false,
+    "require_parameters": true
+  },
+  "platform_toolsets": { "cli": [] },
+  "agent": {
+    "max_turns": 1,
+    "api_max_retries": 1,
+    "auto_recovery_cycles": 0,
+    "run_budget_seconds": 145
+  },
+  "compression": { "enabled": false },
+  "memory": { "memory_enabled": false, "user_profile_enabled": false },
+  "skills": { "project_discovery": false, "write_approval": true },
+  "curator": { "enabled": false },
+  "auxiliary": {
+    "title_generation": { "enabled": false },
+    "background_review": { "enabled": false }
+  },
+  "tools": { "tool_search": { "enabled": "off" } },
+  "web": {
+    "backend": "firecrawl",
+    "provider_tier": { "firecrawl": "free" },
+    "keyless_fallback": false,
+    "keyless_rescue": false,
+    "cache_enabled": false,
+    "extract_char_limit": 3000,
+    "extract_timeout": 15
+  },
+  "delegation": {
+    "provider": "openrouter",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "fallback_providers": [],
+    "max_iterations": 1,
+    "max_concurrent_children": 2,
+    "oneshot_max_children": 2,
+    "max_spawn_depth": 1,
+    "orchestrator_enabled": false,
+    "auto_resume": false,
+    "child_timeout_seconds": 60,
+    "request_overrides": {
+      "max_tokens": 3000,
+      "extra_body": { "provider": { "only": ["deepinfra/fp8"], "allow_fallbacks": false } }
+    }
+  }
+}

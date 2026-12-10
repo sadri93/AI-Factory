@@ -1,0 +1,34 @@
+Synthetic reference lot. Observation date 2026-12-10, France. Organisation codes and contact codes are fictional. Each record is a self-contained evidence note. No browsing.
+
+E01 | Active own-product Paris freelance senior React frontend, redesign checkout, 410 EUR/day. Publisher F01. Ref A17.
+E02 | Consultancy I02 publishes an active Bordeaux freelance React/TypeScript mission for an unnamed retail client, 475 EUR/day, ref ZZ42.
+E03 | Lyon product company F03's active freelance Electron/JavaScript desktop tooling role asks for experience and offers 620 EUR/day.
+E04 | F04 announces an active senior freelance React frontend mission in Nantes for its internal team. No daily rate.
+E05 | Agency I05 republishes order A17 for F01: Paris checkout redesign, React senior, same dates and scope, 410 EUR/day.
+E06 | F06 publishes active CDI senior frontend React, Redux and TypeScript, France, own application. EUR 62k–72k/year.
+E07 | Paris publisher F07 lists two open full-time senior frontend positions, React and JS. Full-time only.
+E08 | F08 publishes a dated six-month React migration roadmap in Lyon for its own product. The announcement names no vacancy or procurement.
+E09 | Senior React/TypeScript freelance for an unnamed insurer via I09, Paris, active, 390–550 EUR/day.
+E10 | Inactive Lille React senior freelance vacancy, explicitly marked closed despite showing EUR 480/day.
+E11 | Active French on-site payroll specialist vacancy. Its text mentions JavaScript only as a tool used by another team.
+E12 | Unattributed repost claims a startup near Nice might need a React freelance. There is no employer, date, detail URL or underlying evidence.
+E13 | I02 republication of ZZ42: same Bordeaux scope and date, 475 EUR/day, unnamed retail client.
+E14 | F14 states portage accepted for a Marseille senior React freelance rewrite of its own tool, EUR 450–500/day, active.
+E15 | F15 advertises a current Lille freelance TypeScript/NestJS and WebSocket application API, senior, daily rate not specified.
+E16 | Consulting firm I16 advertises active full-time React/TypeScript hiring in Rennes for its client engagements. Clients unnamed.
+E17 | F17 announces an ongoing Electron and React overhaul of its own French inventory tool. No ad or procurement mentioned.
+E18 | Active Nantes freelance listing by advertiser U18 for senior React dashboard development, project budget EUR 16,000. Role of publisher not stated.
+E19 | F19 advertises React senior in Lyon at EUR 520/day for its own product. Page explicitly says the bid closed in November.
+E20 | F20 has an active freelance for its own web product: React/TypeScript UI, Dijon, EUR 440–450/day; source says rate negotiable.
+E21 | Active Lyon senior React/TypeScript employment on F21's site. Official role page identifies C21 as current CTO; nothing connects C21 to this hire.
+E22 | Active Toulouse freelance React role on F22's site, EUR 430/day. Company listing explicitly names C22 as the role's professional hiring contact.
+E23 | F23's active French senior React/BFF TypeScript portage mission, EUR 500/day; product is its own.
+E24 | I24 recruits for an unnamed client on an active React Native mobile freelance job in Paris, EUR 400/day. React Native is explicitly used for app delivery.
+E25 | I25's active Nice senior Node.js/TypeScript freelancer advert. Text names its end client F25 and its ordering role explicitly. EUR 550/day.
+E26 | F26's Paris release note announces phased rollout of a React/Redux admin interface. The work continues next quarter and no vacancy is listed.
+E27 | Active Bordeaux developer training contract. It requires React knowledge for teaching, with no product development duties.
+E28 | F28 advertises active React frontend employment in Strasbourg for its own service. Recruiter C28 was listed in a 2022 page explicitly saying they left in 2024.
+E29 | Active product-team React/TypeScript senior freelance, F29's own application, Annecy, EUR 510–530/day. Rate described as fixed.
+E30 | An unattributed forum post suggests a big client could move from Angular to React. No corroboration, client identity or dates.
+E31 | Active front-end React senior freelance for its own France-based product on F31's page. Detail response is truncated before the budget section.
+E32 | F32 opens an intermediate-to-senior JavaScript/React frontend freelance mission in Rouen, own team, EUR 350/day to start. Page explicitly allows proposals on the scope.
