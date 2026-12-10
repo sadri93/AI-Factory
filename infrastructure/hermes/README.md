@@ -41,7 +41,7 @@ model:
   context_length: 65536
 ```
 
-Le benchmark utilise le serveur officiel llama.cpp et le modèle GGUF Qwen3-4B. Sur CPU, la prélecture des résultats d'outils et la génération peuvent dépasser le budget par défaut. Les paramètres et observations du benchmark figurent dans le [relevé](../../docs/poc/hermes/chaussures-tunisie.md). [Intégration locale llama.cpp](https://huggingface.co/docs/hub/en/agents-local) · [Modèle](https://huggingface.co/ggml-org/Qwen3-4B-GGUF)
+Le benchmark utilise le serveur officiel llama.cpp et le modèle GGUF Qwen3-4B. Sur CPU, la prélecture des résultats d'outils et la génération peuvent dépasser le budget par défaut. Les paramètres et observations du benchmark figurent dans le [relevé](../../docs/legacy/ecommerce/chaussures-tunisie.md). [Intégration locale llama.cpp](https://huggingface.co/docs/hub/en/agents-local) · [Modèle](https://huggingface.co/ggml-org/Qwen3-4B-GGUF)
 
 ## Périmètre du profil
 

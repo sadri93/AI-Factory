@@ -10,7 +10,7 @@ AI Factory doit démontrer qu’une mission de recherche multi-agent peut abouti
 
 Utiliser `web_search`, `web_extract` et `delegate_task` de Hermes pour le POC et le MVP. AI Factory porte le suivi de mission, le traitement minimal, le stockage persistant avec provenance, la recherche de passages par RAG et le rapport sourcé. Ces responsabilités s’inscrivent dans les répertoires existants. [Architecture du MVP](../architecture/README.md#mvp-hermes-first)
 
-Reporter l’implémentation de Fleet Engine jusqu’à ce qu’une limite de passage à l’échelle, de coût ou de performance soit mesurée sur une charge représentative, reproduite et attribuée à la collecte. Toute proposition de mise en œuvre précisera les capacités à ajouter et le bénéfice attendu. [Conditions de réexamen](../architecture/README.md#conditions-de-réexamen-de-fleet-engine)
+Reporter l’implémentation de Fleet Engine jusqu’à ce qu’une limite de passage à l’échelle, de coût ou de performance soit mesurée sur une charge représentative, reproduite et attribuée à la collecte. Toute proposition de mise en œuvre précisera les capacités à ajouter et le bénéfice attendu. [Audit de la collecte](../research/audit-hermes-first.md#cache-et-observations-commerciales)
 
 ## Conséquences
 

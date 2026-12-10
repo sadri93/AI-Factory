@@ -16,7 +16,7 @@ Conserver l'Artifact Store v1 pour les preuves du parcours déterministe. Réuti
 
 ## Conséquences
 
-Le lancement interactif ne demande plus de nouveau contrat Mission Engine, Task Engine ou API Gateway. Le résultat reste soumis aux quotas, aux sources disponibles et à la qualité du modèle. La comparaison et la vérification factuelle conditionnent le retrait des parcours qui produisent aujourd'hui des captures vérifiables. [Résultats et protocole](../poc/hermes/chaussures-tunisie.md)
+Le lancement interactif ne demande plus de nouveau contrat Mission Engine, Task Engine ou API Gateway. Le résultat reste soumis aux quotas, aux sources disponibles et à la qualité du modèle. La comparaison et la vérification factuelle conditionnent le retrait des parcours qui produisent aujourd'hui des captures vérifiables. [Résultats et protocole](../legacy/ecommerce/chaussures-tunisie.md)
 
 Le mode livré est une exécution locale mono-opérateur. Une installation partagée devra définir les droits et l'isolation du profil ainsi que la rétention des résultats et l'accès aux preuves. La relance et l'état visibles dans le dashboard viennent de Runs. Un historique commercial durable exige des preuves persistées et datées.
 

@@ -44,9 +44,11 @@ pnpm install --frozen-lockfile
 VITE_ENABLE_HERMES=true pnpm dev
 ```
 
-Ouvrir l'adresse `http://127.0.0.1:5173` affichée par Vite, puis **New mission**. Saisir un brief, par exemple la [mission sur les chaussures de sport en Tunisie](../../docs/poc/hermes/chaussures-tunisie.txt), et cliquer sur **Launch mission**. Le détail montre le statut natif, les événements reçus, les erreurs, les métriques disponibles et le rapport. **Stop mission** demande à Hermes d'interrompre le tour. Un rechargement reprend le suivi par l'identifiant présent dans l'URL pendant la rétention du run.
+Ouvrir l'adresse `http://127.0.0.1:5173` affichée par Vite, puis **New mission**. Saisir un brief de recherche sur des sources autorisées et cliquer sur **Launch mission**. Le détail montre le statut natif, les événements reçus, les erreurs, les métriques disponibles et le rapport. **Stop mission** demande à Hermes d'interrompre le tour. Un rechargement reprend le suivi par l'identifiant présent dans l'URL pendant la rétention du run.
 
 Le proxy local Vite transmet les appels Runs de même origine et garde la clé côté serveur. Les paramètres du modèle et les permissions sont définis dans le profil Hermes. Lancer `pnpm dev` sans la variable de mode pour retrouver l'interface de démonstration. [Contrat Hermes Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
+
+Le protocole commercial décrit le premier brief freelance et ses critères de validation. Les mesures antérieures restent disponibles pour comparaison. [Protocole du POC](../../docs/poc/sales-intelligence/README.md) · [Référence e-commerce](../../docs/legacy/ecommerce/README.md)
 
 ## Couche API de démonstration
 

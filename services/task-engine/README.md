@@ -1,6 +1,6 @@
 # Task Engine
 
-Le graphe local reste une référence déterministe de la CLI. Les missions interactives utilisent les mécanismes natifs de Hermes. [ADR Hermes First](../../docs/adr/0009-hermes-runtime.md)
+Le moteur est gelé comme référence déterministe pour le scénario `task-graph-demo` de la CLI. Les missions interactives utilisent les mécanismes natifs de Hermes. [ADR 0010](../../docs/adr/0010-premier-cas-usage-commercial.md)
 
 Le moteur exécute localement un graphe statique de fonctions asynchrones. Le code appelant construit les tâches, injecte les adaptateurs et fournit les entrées initiales. Le moteur gère les dépendances, la concurrence et les états techniques. [ADR 0008](../../docs/adr/0008-task-engine-local.md)
 

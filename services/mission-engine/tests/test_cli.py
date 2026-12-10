@@ -370,7 +370,7 @@ def test_ecommerce_cli_creates_aligned_terminal_json_and_html_outputs(
     (tools / "__init__.py").touch()
     (tools / "calls.py").write_text(FAKE_TOOLS, encoding="utf-8")
     monkeypatch.delenv("OPENROUTER_API_KEY")
-    settings = json.loads((EXAMPLES / "ecommerce-tunisie.json").read_bytes())
+    settings = json.loads((EXAMPLES / "legacy" / "ecommerce-tunisie.json").read_bytes())
     settings["ecommerce"]["concurrency"] = 3
     if explicit:
         settings["scenario"] = "ecommerce"
