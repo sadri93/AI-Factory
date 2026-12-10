@@ -1,0 +1,713 @@
+{
+  "qwen-closed": {
+    "seconds": 98.48,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "qwen3-4b",
+    "multi": false,
+    "agents": [
+      {
+        "model": "qwen3-4b",
+        "source": "oneshot",
+        "api_call_count": 1,
+        "input_tokens": 2941,
+        "output_tokens": 619,
+        "reasoning_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "billed_usd": null,
+        "receipt_count": 0,
+        "tool_calls": {}
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:56:12.501979+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        3,
+        18
+      ],
+      "unique_coverage": [
+        3,
+        24
+      ],
+      "false_positive_rows": 15,
+      "unmerged_duplicates": 1,
+      "facts": {
+        "kind": [
+          6,
+          32
+        ],
+        "canonical": [
+          31,
+          32
+        ],
+        "finance": [
+          6,
+          32
+        ],
+        "publisher_role": [
+          14,
+          32
+        ],
+        "contact_relation": [
+          16,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          0,
+          3
+        ],
+        "below_target": [
+          0,
+          4
+        ],
+        "overlaps_target": [
+          0,
+          2
+        ],
+        "unknown": [
+          0,
+          3
+        ],
+        "unverifiable": [
+          0,
+          1
+        ],
+        "within_target": [
+          0,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0
+  },
+  "deepseek-closed-1": {
+    "seconds": 39.66,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "multi": false,
+    "agents": [
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "oneshot",
+        "api_call_count": 1,
+        "input_tokens": 3061,
+        "output_tokens": 517,
+        "reasoning_tokens": 0,
+        "estimated_cost_usd": 0.000266995,
+        "billed_usd": 0.000451976,
+        "receipt_count": 1,
+        "tool_calls": {}
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:56:08.393702+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        25,
+        25
+      ],
+      "unique_coverage": [
+        23,
+        24
+      ],
+      "false_positive_rows": 0,
+      "unmerged_duplicates": 0,
+      "facts": {
+        "kind": [
+          31,
+          32
+        ],
+        "canonical": [
+          32,
+          32
+        ],
+        "finance": [
+          31,
+          32
+        ],
+        "publisher_role": [
+          30,
+          32
+        ],
+        "contact_relation": [
+          32,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          3,
+          3
+        ],
+        "below_target": [
+          3,
+          4
+        ],
+        "overlaps_target": [
+          2,
+          2
+        ],
+        "unknown": [
+          3,
+          3
+        ],
+        "unverifiable": [
+          1,
+          1
+        ],
+        "within_target": [
+          3,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0.000451976
+  },
+  "deepseek-closed-2": {
+    "seconds": 23.42,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "multi": false,
+    "agents": [
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "oneshot",
+        "api_call_count": 1,
+        "input_tokens": 2809,
+        "output_tokens": 519,
+        "reasoning_tokens": 0,
+        "estimated_cost_usd": 0.000256795,
+        "billed_usd": 0.00042862,
+        "receipt_count": 1,
+        "tool_calls": {}
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T11:01:35.002344+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        25,
+        25
+      ],
+      "unique_coverage": [
+        23,
+        24
+      ],
+      "false_positive_rows": 0,
+      "unmerged_duplicates": 0,
+      "facts": {
+        "kind": [
+          31,
+          32
+        ],
+        "canonical": [
+          32,
+          32
+        ],
+        "finance": [
+          31,
+          32
+        ],
+        "publisher_role": [
+          31,
+          32
+        ],
+        "contact_relation": [
+          31,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          3,
+          3
+        ],
+        "below_target": [
+          3,
+          4
+        ],
+        "overlaps_target": [
+          2,
+          2
+        ],
+        "unknown": [
+          3,
+          3
+        ],
+        "unverifiable": [
+          1,
+          1
+        ],
+        "within_target": [
+          3,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0.00042862
+  },
+  "gemini-closed": {
+    "seconds": 150.41,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "google/gemini-3.8-flash",
+    "multi": false,
+    "agents": [
+      {
+        "model": "google/gemini-3.8-flash",
+        "source": "oneshot",
+        "api_call_count": 1,
+        "input_tokens": 3243,
+        "output_tokens": 16955,
+        "reasoning_tokens": 16346,
+        "estimated_cost_usd": 0.07261485,
+        "billed_usd": 0.0660135,
+        "receipt_count": 1,
+        "tool_calls": {}
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:56:45.022531+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        25,
+        25
+      ],
+      "unique_coverage": [
+        23,
+        24
+      ],
+      "false_positive_rows": 0,
+      "unmerged_duplicates": 0,
+      "facts": {
+        "kind": [
+          31,
+          32
+        ],
+        "canonical": [
+          32,
+          32
+        ],
+        "finance": [
+          32,
+          32
+        ],
+        "publisher_role": [
+          32,
+          32
+        ],
+        "contact_relation": [
+          32,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          3,
+          3
+        ],
+        "below_target": [
+          3,
+          4
+        ],
+        "overlaps_target": [
+          2,
+          2
+        ],
+        "unknown": [
+          3,
+          3
+        ],
+        "unverifiable": [
+          1,
+          1
+        ],
+        "within_target": [
+          3,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0.0660135
+  },
+  "delegation-closed-1": {
+    "seconds": 73.97,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "google/gemini-3.8-flash",
+    "multi": true,
+    "agents": [
+      {
+        "model": "google/gemini-3.8-flash",
+        "source": "oneshot",
+        "api_call_count": 2,
+        "input_tokens": 14057,
+        "output_tokens": 7647,
+        "reasoning_tokens": 4769,
+        "estimated_cost_usd": 0.043140899999999996,
+        "billed_usd": 0.039219,
+        "receipt_count": 2,
+        "tool_calls": {
+          "delegate_task": 1
+        }
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 1,
+        "input_tokens": 981,
+        "output_tokens": 2616,
+        "reasoning_tokens": 2346,
+        "estimated_cost_usd": 0.000700065,
+        "billed_usd": 0.000867499,
+        "receipt_count": 1,
+        "tool_calls": {},
+        "start_offset_seconds": 20.426
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 1,
+        "input_tokens": 1596,
+        "output_tokens": 1220,
+        "reasoning_tokens": 952,
+        "estimated_cost_usd": 0.00037746,
+        "billed_usd": 0.00051584,
+        "receipt_count": 1,
+        "tool_calls": {},
+        "start_offset_seconds": 20.454
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:59:02.491616+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        26,
+        26
+      ],
+      "unique_coverage": [
+        24,
+        24
+      ],
+      "false_positive_rows": 0,
+      "unmerged_duplicates": 0,
+      "facts": {
+        "kind": [
+          32,
+          32
+        ],
+        "canonical": [
+          32,
+          32
+        ],
+        "finance": [
+          32,
+          32
+        ],
+        "publisher_role": [
+          32,
+          32
+        ],
+        "contact_relation": [
+          32,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          3,
+          3
+        ],
+        "below_target": [
+          4,
+          4
+        ],
+        "overlaps_target": [
+          2,
+          2
+        ],
+        "unknown": [
+          3,
+          3
+        ],
+        "unverifiable": [
+          1,
+          1
+        ],
+        "within_target": [
+          3,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0.040602339
+  },
+  "delegation-closed-2": {
+    "seconds": 71.24,
+    "exit_code": 0,
+    "mode": "closed",
+    "model": "google/gemini-3.8-flash",
+    "multi": true,
+    "agents": [
+      {
+        "model": "google/gemini-3.8-flash",
+        "source": "oneshot",
+        "api_call_count": 2,
+        "input_tokens": 14395,
+        "output_tokens": 5876,
+        "reasoning_tokens": 2941,
+        "estimated_cost_usd": 0.036114375000000004,
+        "billed_usd": 0.03283125,
+        "receipt_count": 2,
+        "tool_calls": {
+          "delegate_task": 1
+        }
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 1,
+        "input_tokens": 1533,
+        "output_tokens": 2915,
+        "reasoning_tokens": 2645,
+        "estimated_cost_usd": 0.000798375,
+        "billed_usd": 0.001007996,
+        "receipt_count": 1,
+        "tool_calls": {},
+        "start_offset_seconds": 23.042
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 1,
+        "input_tokens": 1090,
+        "output_tokens": 1024,
+        "reasoning_tokens": 756,
+        "estimated_cost_usd": 0.00030697,
+        "billed_usd": 0.000410133,
+        "receipt_count": 1,
+        "tool_calls": {},
+        "start_offset_seconds": 23.055
+      }
+    ],
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T11:01:56.703535+00:00",
+    "score": {
+      "rows": 32,
+      "matching_rows": 32,
+      "unknown_ids": [],
+      "repeated_ids": [],
+      "precision": [
+        26,
+        26
+      ],
+      "unique_coverage": [
+        24,
+        24
+      ],
+      "false_positive_rows": 0,
+      "unmerged_duplicates": 0,
+      "facts": {
+        "kind": [
+          32,
+          32
+        ],
+        "canonical": [
+          32,
+          32
+        ],
+        "finance": [
+          32,
+          32
+        ],
+        "publisher_role": [
+          32,
+          32
+        ],
+        "contact_relation": [
+          32,
+          32
+        ]
+      },
+      "freelance_retention_by_rate": {
+        "above_target": [
+          3,
+          3
+        ],
+        "below_target": [
+          4,
+          4
+        ],
+        "overlaps_target": [
+          2,
+          2
+        ],
+        "unknown": [
+          3,
+          3
+        ],
+        "unverifiable": [
+          1,
+          1
+        ],
+        "within_target": [
+          3,
+          3
+        ]
+      }
+    },
+    "billed_usd": 0.034249379
+  },
+  "deepseek-live": {
+    "seconds": 64.27,
+    "exit_code": 0,
+    "mode": "live",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "multi": false,
+    "agents": [
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "oneshot",
+        "api_call_count": 4,
+        "input_tokens": 14581,
+        "output_tokens": 5328,
+        "reasoning_tokens": 0,
+        "estimated_cost_usd": 0.002052465,
+        "billed_usd": 0.003071009,
+        "receipt_count": 4,
+        "tool_calls": {
+          "web_search": 2,
+          "web_extract": 3
+        }
+      }
+    ],
+    "model_rows": {
+      "verified": 4,
+      "pending": 2,
+      "excluded": 8
+    },
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T11:01:35.018400+00:00",
+    "billed_usd": 0.003071009
+  },
+  "gemini-live": {
+    "seconds": 97.57,
+    "exit_code": 0,
+    "mode": "live",
+    "model": "google/gemini-3.8-flash",
+    "multi": false,
+    "agents": [
+      {
+        "model": "google/gemini-3.8-flash",
+        "source": "oneshot",
+        "api_call_count": 4,
+        "input_tokens": 29679,
+        "output_tokens": 9096,
+        "reasoning_tokens": 6166,
+        "estimated_cost_usd": 0.06334086,
+        "billed_usd": 0.0575826,
+        "receipt_count": 4,
+        "tool_calls": {
+          "web_search": 2,
+          "web_extract": 3
+        }
+      }
+    ],
+    "model_rows": {
+      "verified": 6,
+      "pending": 3,
+      "excluded": 4
+    },
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:57:58.572327+00:00",
+    "billed_usd": 0.0575826
+  },
+  "delegation-live": {
+    "seconds": 86.03,
+    "exit_code": 0,
+    "mode": "live",
+    "model": "google/gemini-3.8-flash",
+    "multi": true,
+    "agents": [
+      {
+        "model": "google/gemini-3.8-flash",
+        "source": "oneshot",
+        "api_call_count": 2,
+        "input_tokens": 14115,
+        "output_tokens": 5191,
+        "reasoning_tokens": 2138,
+        "estimated_cost_usd": 0.03305775,
+        "billed_usd": 0.0300525,
+        "receipt_count": 2,
+        "tool_calls": {
+          "delegate_task": 1
+        }
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 3,
+        "input_tokens": 2649,
+        "output_tokens": 490,
+        "reasoning_tokens": 14,
+        "estimated_cost_usd": 0.000281385,
+        "billed_usd": 0.000450325,
+        "receipt_count": 3,
+        "tool_calls": {
+          "web_search": 1,
+          "web_extract": 1
+        },
+        "start_offset_seconds": 20.538
+      },
+      {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "source": "subagent",
+        "api_call_count": 3,
+        "input_tokens": 6996,
+        "output_tokens": 1601,
+        "reasoning_tokens": 646,
+        "estimated_cost_usd": 0.00073843,
+        "billed_usd": 0.001183772,
+        "receipt_count": 3,
+        "tool_calls": {
+          "web_search": 1,
+          "web_extract": 1
+        },
+        "start_offset_seconds": 20.56
+      }
+    ],
+    "model_rows": {
+      "verified": 4,
+      "pending": 0,
+      "excluded": 2
+    },
+    "skill_use_count": 1,
+    "skill_last_used_utc": "2026-12-10T10:59:29.008517+00:00",
+    "billed_usd": 0.031686597
+  }
+}

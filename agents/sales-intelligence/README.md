@@ -1,6 +1,6 @@
 # Profil Sales Intelligence
 
-La distribution installe le profil `sales-intelligence`, qui définit le modèle local à utiliser, le périmètre d'outils et la skill `tech-mission-sourcing`. Le [brief](../../docs/poc/sales-intelligence/brief.txt) et le [protocole](../../docs/poc/sales-intelligence/README.md) restent dans le dépôt pour faciliter la revue et le rejeu.
+La distribution installe le profil `sales-intelligence`, qui définit le modèle local à utiliser, le périmètre d'outils et la skill `tech-mission-sourcing`. Pour les recherches élargies, utiliser le brief avancé et ses règles de qualification. [Brief avancé](../../docs/poc/sales-intelligence/advanced/brief.txt) · [Benchmark](../../docs/poc/sales-intelligence/advanced/README.md) · [POC initial](../../docs/poc/sales-intelligence/README.md)
 
 ## Installation locale
 
@@ -16,6 +16,14 @@ Depuis la racine d'AI Factory, au commit à déployer, installer le profil. Pour
 ```sh
 curl -fsS http://127.0.0.1:18644/v1/models | jq -r '.data[].id'
 hermes profile install ./agents/sales-intelligence --yes
+hermes -p sales-intelligence skills list --source local --enabled-only
+```
+
+Pour mettre à jour uniquement la skill d’un profil existant, recopier son fichier dans le répertoire natif de ce profil puis ouvrir une nouvelle conversation pour charger le nouveau brief. Vérifier la copie locale avant de la remplacer si elle a été personnalisée.
+
+```sh
+skill=skills/tech-mission-sourcing/SKILL.md
+cp "agents/sales-intelligence/$skill" "$HOME/.hermes/profiles/sales-intelligence/$skill"
 hermes -p sales-intelligence skills list --source local --enabled-only
 ```
 

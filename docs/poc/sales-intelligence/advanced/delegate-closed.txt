@@ -1,0 +1,1 @@
+Delegate once in a single batch to two isolated children, passing the CSV contract and their exact evidence records: A handles E01–E16, B handles E17–E32. Each receives only its half including duplicates. Children have no tools. Then verify and consolidate into one complete CSV using the original input. Never skip or repeat the delegation.

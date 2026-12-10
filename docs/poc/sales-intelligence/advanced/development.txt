@@ -1,0 +1,6 @@
+Synthetic examples for prompt development. The codes and organisations are fictional.
+
+D01 | Active Paris six-month freelance frontend React/TypeScript, 390 EUR/day, work on publisher's own product. Expected freelance, below target, final client, retained.
+D02 | Active Lyon senior React employment, salary EUR 65k/year. Expected recruitment, daily rate unknown, retained, no freelance claim.
+D03 | French tech blog explains a completed migration to TypeScript. Expected signal if useful to the brief, no freelance or hiring claim.
+D04 | Two agencies publish the same non-public end client order R-751, same scope, site and date. Expected one opportunity with both evidence IDs, end client unknown.
