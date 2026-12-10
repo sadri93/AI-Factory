@@ -1,0 +1,8 @@
+name: sales-intelligence
+version: 0.1.0
+description: "Read-only sourcing and verification of French freelance tech missions"
+hermes_requires: ">=0.23.6"
+env_requires:
+  - name: API_SERVER_KEY
+    description: "Local bearer token for the Hermes Runs API"
+    required: true

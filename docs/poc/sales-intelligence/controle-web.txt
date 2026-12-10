@@ -1,0 +1,5 @@
+Guided live check. Observation date: 2026-12-10 Europe/Paris. For this check follow the sourcing skill and the brief's qualification criteria. Use web_extract directly on the three reviewed public URLs below, once per URL, instead of running searches. Do not retry failed pages. Use a single tool call with all three URLs and char_limit of 4800. Report in French in up to 350 words, including exclusions and unavailable fields. Never include contact details.
+
+https://www.freelance-informatique.fr/mission-tech-lead-gestion-des-flux-sur-niort-261130I001
+https://www.freelance-informatique.fr/mission-ai-developer-sur-lille-261127C003
+https://www.lesbonsfreelances.com/mission/formateur-developpeur-javascript-react-node-f

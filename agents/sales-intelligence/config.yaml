@@ -1,0 +1,49 @@
+model:
+  provider: custom
+  default: qwen3-4b
+  base_url: http://127.0.0.1:18644/v1
+  context_length: 65536
+fallback_providers: []
+platform_toolsets:
+  cli: [web, skills]
+  api_server: [web, skills]
+agent:
+  max_turns: 12
+  run_budget_seconds: 240
+  api_max_retries: 1
+  auto_recovery_cycles: 0
+  reasoning_effort: none
+compression:
+  enabled: false
+auxiliary:
+  title_generation:
+    enabled: false
+  background_review:
+    enabled: false
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+skills:
+  auto_load: [tech-mission-sourcing]
+  project_discovery: false
+  write_approval: true
+curator:
+  enabled: false
+web:
+  backend: firecrawl
+  provider_tier:
+    firecrawl: free
+  keyless_fallback: false
+  keyless_rescue: false
+  cache_enabled: false
+  extract_char_limit: 4800
+  extract_timeout: 20
+security:
+  allow_private_urls: false
+gateway:
+  standalone: true
+  api_server:
+    enabled: true
+    host: 127.0.0.1
+    port: 18646
+    max_concurrent_runs: 1
