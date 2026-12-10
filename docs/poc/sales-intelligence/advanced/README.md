@@ -77,6 +77,8 @@ uv run --locked python docs/poc/sales-intelligence/advanced/score.py \
 
 Les durées comprennent le démarrage Hermes. Les tokens proviennent des compteurs de session Hermes, avec les lectures cache comptées à part par l’outil natif. Le coût provient des reçus OpenRouter par génération, en dollars américains. [Sorties CSV et métriques](runs/) · [Reçus OpenRouter](https://openrouter.ai/docs/api/api-reference/generations/get-generation)
 
+Les lignes positives avec des identifiants répétés ou inconnus comptent dans le dénominateur de précision. Un identifiant répété ne reçoit aucun crédit de précision, de couverture ou de champ exact. Le dénominateur de couverture vient du lot annoté, y compris si la sortie est vide. La relecture des six CSV historiques reproduit les scores archivés.
+
 | Variante / essai | Précision | Couverture | Champs exacts | Faux positifs / doublons | Appels LLM | Tokens entrée / sortie | Durée | USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B local | 3/18 | 3/24 | 73/160 | 15 / 1 | 1 | 2 941 / 619 | 98,48 s | 0¹ |
