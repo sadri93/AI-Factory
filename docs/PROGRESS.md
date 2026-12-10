@@ -21,6 +21,8 @@
 | Ouverture de Sales Intelligence dans Hermes Desktop | Le profil rejoint le gateway partagé à chaud. La consultation du registre `Bot Chat`, la création et la lecture de la session sur la connexion utilisée par Desktop réussissent. Le gateway autonome reste disponible pour rejouer le benchmark sur son port dédié. [Installation et ouverture](../agents/sales-intelligence/README.md#ouvrir-le-bot-dans-hermes-desktop) |
 | Benchmark avancé Sales Intelligence | Hermes v0.23.6 a comparé trois configurations mono et une délégation native à deux enfants. Couverture de 24/24 en délégation sur deux passages fermés et de 5/5 pour Gemini mono sur le périmètre web revu. L’inventaire élargi a confirmé 22 opportunités sur 51 pistes, dont 10 missions et projets freelance. Les tarifs restent informatifs, les contacts hors dépôt. La disponibilité des annonces et les preuves de rôle restent à vérifier à chaque exécution. [Protocole, mesures et limites](poc/sales-intelligence/advanced/README.md) |
 
+| Clôture du benchmark avancé | Attribution des cinq fiches issues des essais Hermes après revue Codex et des 22 fiches de la revue élargie. Profil Desktop Qwen et skill installée vérifiés. Accès direct des rapports depuis Bot Chat à qualifier. [Capitalisation](research/capitalisation-sales-intelligence.md) |
+
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
 
 ## Cadrage du MVP Hermes-first
