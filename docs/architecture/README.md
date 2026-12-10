@@ -4,7 +4,7 @@ Hermes Agent porte l'exécution des missions, les sessions et leur suivi. AI Fac
 
 ## MVP Hermes-first
 
-Le dashboard local transmet le brief au gateway Hermes via le proxy Vite. Le proxy limite les routes et injecte le secret côté serveur. L'API Runs fournit l'admission idempotente, le suivi des états, les événements SSE, l'arrêt et le résultat. Pendant la rétention du run, l'identifiant dans l'URL permet de reprendre le suivi. L'exécution interactive s'appuie sur le profil configuré. Le POC commercial utilisera un profil dédié à un seul agent. [Dashboard](../../apps/dashboard/README.md) · [Profil de référence](../../infrastructure/hermes/README.md) · [API Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
+Le POC commercial installe une distribution de profil avec `hermes profile install` et soumet le brief directement au gateway du profil. L'API Runs fournit l'admission idempotente, le suivi des états, les événements SSE, l'arrêt et le résultat. Le dashboard de référence utilise la même API via un proxy Vite. [Profil Sales Intelligence](../../agents/sales-intelligence/README.md) · [Dashboard](../../apps/dashboard/README.md) · [API Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
 
 | Élément | Responsabilité dans le premier cas commercial |
 | --- | --- |
@@ -28,14 +28,15 @@ Avant d'ajouter la recherche d'interlocuteurs, définir la finalité, la base l�
 
 ## POC Hermes Agent
 
-Les essais historiques ont exercé Runs, la recherche web, l'extraction, la délégation à deux enfants et MCP en lecture seule. La CLI de référence a produit des captures rejouables hors réseau. Le POC commercial mesurera la pertinence, la provenance et le coût sur ses propres sources. Le cron natif intervient après la validation du parcours manuel. Une comparaison avec `delegate_task` précède toute décision multi-agents. Kanban relève d'un besoin mesuré de reprise ou de coordination entre sessions. [Essais Hermes](../poc/hermes/resultats.md) · [Historique e-commerce](../legacy/ecommerce/README.md) · [Protocole commercial](../poc/sales-intelligence/README.md)
+Les essais historiques ont exercé Runs, la recherche web, l'extraction, la délégation à deux enfants et MCP en lecture seule. La CLI de référence a produit des captures rejouables hors réseau. Le POC commercial mesure la pertinence, la couverture du lot, les erreurs, les durées, les tokens et les coûts disponibles. Le cron natif intervient après la validation du parcours manuel. Une comparaison avec `delegate_task` précède toute décision multi-agents. Kanban relève d'un besoin mesuré de reprise ou de coordination entre sessions. [Essais Hermes](../poc/hermes/resultats.md) · [Historique e-commerce](../legacy/ecommerce/README.md) · [Protocole commercial](../poc/sales-intelligence/README.md)
 
 ## Organisation du monorepo
 
 | Répertoire | Responsabilité |
 | --- | --- |
-| `apps/dashboard` | Présentation et interaction avec Runs. Démonstration MSW et tests hors réseau. |
-| `infrastructure/hermes` | Profil local et documentation d'intégration. |
+| `agents/` | Distributions versionnées des agents spécialisés et leurs skills. |
+| `apps/dashboard` | Présentation de référence et interaction avec Runs. Démonstration MSW et tests hors réseau. |
+| `infrastructure/hermes` | Profil interactif de référence et documentation d'intégration. |
 | `services/mission-engine` | CLI de référence gelée, adaptateur Hermes historique, acquisition, artefacts et scénarios reproductibles. |
 | `services/task-engine` | Graphe de tâches local gelé, consommé par la démonstration `task-graph-demo`. |
 | `docs/` | Vision, progression, ADR, protocoles et historique des expériences. |

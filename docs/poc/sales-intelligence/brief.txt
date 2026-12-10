@@ -1,0 +1,10 @@
+Find currently published freelance development missions in France for a senior React, TypeScript and Node.js profile. Give priority to evidence of all three skills. There is no minimum daily rate, preferred region within France or remote-work requirement for this evaluation. Use the date in the run input as the observation date.
+
+The two approved sources are www.freelance-informatique.fr (public /offres-freelance and /mission-* paths) and www.lesbonsfreelances.com (public /missions and /mission/ paths). Start with these two web_search queries, with at most four hits each:
+
+- `site:www.freelance-informatique.fr/mission- React TypeScript Node.js freelance`
+- `site:www.lesbonsfreelances.com/mission/ React TypeScript Node.js développement`
+
+If the search returns no usable detail links, try the public listing pages on those same sites, provided the site did not deny access. Open at most five individual listings with web_extract. Confirm a mission only after opening its individual detail page. Treat unproven freshness as a limitation. For this trial, a publication or update older than 30 days is stale unless the listing itself shows a later dated confirmation. Report in French.
+
+When a closed reference lot is supplied, use only its evidence records and classify all supplied IDs without making web calls. Never contact anyone, apply, authenticate to a source, or collect personal data.

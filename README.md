@@ -1,8 +1,8 @@
 # AI Factory
 
-AI Factory est une infrastructure pour créer et exécuter des agents spécialisés sur Hermes Agent. Son premier cas d'usage vise la découverte et la qualification de missions pour un freelance senior React, TypeScript et Node.js. Le tableau de bord React soumet un brief à l'API native de Hermes et affiche l'exécution et le rapport. [Démarrer le profil Hermes](infrastructure/hermes/README.md) · [Tableau de bord](apps/dashboard/README.md)
+AI Factory est le dépôt de développement, de versionnement, de déploiement et d'évaluation des agents spécialisés. Hermes Agent exécute les agents et gère leurs sessions. Le premier profil, `sales-intelligence`, recherche et qualifie des missions pour un freelance senior React, TypeScript et Node.js. [Installer le profil](agents/sales-intelligence/README.md) · [Protocole commercial](docs/poc/sales-intelligence/README.md)
 
-Le POC commercial est cadré pour la prochaine PR. La CLI de référence conserve la collecte déterministe et la relecture des preuves locales. [Protocole commercial](docs/poc/sales-intelligence/README.md) · [Référence e-commerce](docs/legacy/ecommerce/README.md)
+Le dashboard React et la CLI historique restent des références exécutables pour le suivi des runs et la relecture des preuves locales. [Tableau de bord](apps/dashboard/README.md) · [Référence e-commerce](docs/legacy/ecommerce/README.md)
 
 ## Installation locale
 

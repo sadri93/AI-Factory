@@ -1,6 +1,6 @@
 # Vision
 
-AI Factory est une infrastructure pour créer, exécuter et évaluer des agents spécialisés sur Hermes Agent. Hermes fournit le runtime, les outils natifs, les sessions et les mécanismes d'automatisation. AI Factory apporte les configurations et les skills métier, les règles de validation, les données vérifiées et leur restitution dans le tableau de bord. [Architecture](architecture/README.md)
+AI Factory est le dépôt de développement, de versionnement, de déploiement et d'évaluation des agents spécialisés. Il fournit leurs distributions de profils, leurs briefs, leurs skills métier et les lots et rapports d'évaluation. Hermes fournit le runtime, les outils natifs, les sessions et les mécanismes d'automatisation. [Architecture](architecture/README.md)
 
 ## Premier cas d'usage
 

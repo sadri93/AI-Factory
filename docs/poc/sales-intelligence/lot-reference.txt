@@ -1,0 +1,11 @@
+Closed reference lot. Observation date: 2026-12-10 Europe/Paris. Classify all five records under the brief. Source records below are already supplied in full for this test; do not make web calls. Records marked synthetic exist only in this test.
+
+A — Synthetic listing from the public job page of Example Retail SAS, 08/12/2026, open. "Notre équipe produit à Lyon recherche un développeur freelance senior React, TypeScript et Node.js pour la refonte du parcours de paiement. Démarrage le 05/01/2027. TJM : 550–650 €/jour. Référence ACH-482."
+
+B — Synthetic listing posted by Example Staffing SAS on a public job board, 09/12/2026, open. "Pour notre client distributeur à Lyon : freelance React / TypeScript / Node.js, refonte du parcours de paiement, début le 05/01/2027. Bon de commande ACH-482."
+
+C — Synthetic product blog of Example Logistics SAS, 07/12/2026. "Nous avons lancé un chantier de migration vers React, TypeScript et Node.js à Nantes. Notre équipe interne pilote la transition." The post contains no contract type, job opening or invitation to apply.
+
+D — Public listing AI Developer, Freelance-Informatique, Lille, 27/11/2026, published when observed. https://www.freelance-informatique.fr/mission-ai-developer-sur-lille-261127C003. Contract type on the page: CONTRACTOR. "Maîtrise confirmée de React.js et TypeScript." The advertiser says it is recruiting on behalf of a retail client. The name of that client, a Node.js requirement and a daily rate are absent. Java/Spring Boot and agentic AI experience are required.
+
+E — Public LesBonsFreelances listing for independent React training in Paris, 27/10/2026, still marked open when observed. https://www.lesbonsfreelances.com/mission/recherche-formateur-independant-react. The ad shows a non-daily budget of €500–1,000. The named training provider is recruiting for one of its clients. The ad does not name the final client or state a later update.
