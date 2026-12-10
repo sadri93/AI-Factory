@@ -1,0 +1,30 @@
+{
+  "economical": {
+    "model": {"provider": "openrouter", "default": "deepseek/deepseek-v4.1-flash-1017"},
+    "fallback_providers": [],
+    "provider_routing": {"only": ["deepinfra/fp8"], "allow_fallbacks": false, "require_parameters": true},
+    "agent": {"reasoning_effort": "none"}
+  },
+  "advanced": {
+    "model": {"provider": "openrouter", "default": "google/gemini-3.8-flash"},
+    "fallback_providers": [],
+    "provider_routing": {"only": ["google-vertex/global"], "allow_fallbacks": false, "require_parameters": true},
+    "agent": {"reasoning_effort": "low"}
+  },
+  "parallel": {
+    "model": {"provider": "openrouter", "default": "google/gemini-3.8-flash"},
+    "fallback_providers": [],
+    "provider_routing": {"only": ["google-vertex/global"], "allow_fallbacks": false, "require_parameters": true},
+    "agent": {"reasoning_effort": "low"},
+    "delegation": {
+      "backend": "default",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "fallback_providers": [],
+      "request_overrides": {
+        "max_tokens": 3000,
+        "extra_body": {"provider": {"only": ["deepinfra/fp8"], "allow_fallbacks": false}}
+      }
+    }
+  }
+}

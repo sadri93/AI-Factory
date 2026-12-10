@@ -1,6 +1,6 @@
 # Vision
 
-AI Factory est le dépôt de développement, de versionnement, de déploiement et d'évaluation des agents spécialisés. Il fournit leurs distributions de profils, leurs briefs, leurs skills métier et les lots et rapports d'évaluation. Hermes fournit le runtime, les outils natifs, les sessions et les mécanismes d'automatisation. [Architecture](architecture/README.md)
+AI Factory développe, versionne, déploie et évalue des agents spécialisés. Chaque profil réutilise les méthodes de recherche et de vérification validées par les précédents. Les expériences, mesures et corrections alimentent des propositions d’amélioration relues et testées avant déploiement. Hermes fournit le runtime, les outils natifs, les sessions et les mécanismes d'automatisation. [Architecture](architecture/README.md) · [Expertise mutualisée](../agents/shared-expertise/README.md)
 
 ## Premier cas d'usage
 

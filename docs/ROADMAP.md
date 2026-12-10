@@ -16,4 +16,8 @@ Le suivi des jalons livrés et des limites observées est tenu dans le [journal 
 
 ## Capitalisation de l’expertise
 
-La comparaison avancée a été réalisée sur un lot fermé et un périmètre web borné. Avant adoption quotidienne, expérimenter un reviewer indépendant, le contrôle des transmissions des enfants, la conservation des preuves, le routage économique avec escalade et la validation déterministe. Renforcer les métriques et les tests du scoreur, puis comparer les résultats et les coûts avec des sources autorisées. Les capacités démontrées, hypothèses et manques sont détaillés dans la [capitalisation du benchmark](research/capitalisation-sales-intelligence.md).
+Le socle partagé, les contrats de transmission et une procédure de revue indépendante sont disponibles. La chaîne de délégation a été testée sur Hermes avec un fournisseur de test. L’étape suivante compare le socle à Gemini mono et à Gemini avec des Workers DeepSeek sur les mêmes lots. Valider le passage complet dans Bot Chat avec un modèle performant et mesurer la latence, les coûts par rôle, les décisions injustifiées et la couverture avant et après consolidation. [Validation du socle](poc/shared-expertise/README.md) · [Catalogue](poc/shared-expertise/modeles.md)
+
+Les nouveaux rapports de chat réutilisent l’historique de session. Qualifier ensuite un historique métier réimportable et la consultation des rapports antérieurs, en commençant par une preuve de reprise, d’identité et de rétention. Évaluer l’usage de l’Artifact Store pour relire les preuves attachées. [ADR 0012](adr/0012-expertise-mutualisee.md) · [Contrat artefacts](adr/0006-artefacts-acquisition.md)
+
+E-commerce Intelligence constitue le deuxième consommateur. Après l’essai sur les ventes et les signaux, ajouter des lots annotés pour les annonces, prix, fournisseurs et marges avant d’élargir aux sources autorisées. [Première skill métier](../agents/ecommerce-intelligence/README.md)

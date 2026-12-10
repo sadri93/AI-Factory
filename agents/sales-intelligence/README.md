@@ -1,6 +1,6 @@
 # Profil Sales Intelligence
 
-La distribution installe le profil `sales-intelligence`, qui définit le modèle local à utiliser, le périmètre d'outils et la skill `tech-mission-sourcing`. Pour les recherches élargies, utiliser le brief avancé et ses règles de qualification. [Brief avancé](../../docs/poc/sales-intelligence/advanced/brief.txt) · [Benchmark](../../docs/poc/sales-intelligence/advanced/README.md) · [POC initial](../../docs/poc/sales-intelligence/README.md)
+La distribution installe le profil `sales-intelligence` avec la skill métier `tech-mission-sourcing` et le socle de recherche, supervision et routage partagé. La route locale Qwen3-4B sert aux essais. Les variantes candidates pour un usage commercial et leurs conditions sont décrites dans le catalogue. [Expertise mutualisée](../shared-expertise/README.md) · [Catalogue](../../docs/poc/shared-expertise/modeles.md) · [Benchmark](../../docs/poc/sales-intelligence/advanced/README.md)
 
 ## Installation locale
 
@@ -11,12 +11,12 @@ llama-server -m /chemin/vers/qwen3-4b.gguf --alias qwen3-4b \
   --host 127.0.0.1 --port 18644 -c 65536 --parallel 1 --jinja --reasoning off
 ```
 
-Depuis la racine d'AI Factory, au commit à déployer, installer le profil. Pour mettre à jour une distribution déjà installée depuis ce chemin local, relancer l'installation avec `--force`, qui préserve les données locales. Arrêter au préalable un éventuel gateway autonome de `sales-intelligence`. `hermes profile update` est prévu pour une distribution installée depuis Git avec un manifeste à sa racine. [Distributions Hermes](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/profile-distributions.md)
+Publier d’abord le socle dans `~/ai-factory-expertise/v1.0.0` selon sa procédure. Depuis la racine d’AI Factory, au commit à déployer, installer le profil. Pour mettre à jour une distribution déjà installée depuis ce chemin local, relancer l’installation avec `--force` après revue de la configuration locale. Cette option remplace les fichiers gérés par la distribution et conserve les données locales. `hermes profile update` est prévu pour une distribution Git dont le manifeste se trouve à la racine. [Publication du socle](../shared-expertise/README.md#publication-et-chargement) · [Distributions Hermes](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/profile-distributions.md)
 
 ```sh
 curl -fsS http://127.0.0.1:18644/v1/models | jq -r '.data[].id'
 hermes profile install ./agents/sales-intelligence --yes
-hermes -p sales-intelligence skills list --source local --enabled-only
+hermes -p sales-intelligence skills list --enabled-only
 ```
 
 Pour mettre à jour uniquement la skill d’un profil existant, recopier son fichier dans le répertoire natif de ce profil puis ouvrir une nouvelle conversation pour charger le nouveau brief. Vérifier la copie locale avant de la remplacer si elle a été personnalisée.
@@ -40,6 +40,16 @@ Si `Bot Chat` renvoie `profile_mismatch` après une ancienne installation autono
 ```sh
 hermes -p sales-intelligence config set --force gateway.standalone false
 ```
+
+### Produire et retrouver un rapport
+
+Dans **Bots → sales-intelligence → Bot Chat**, envoyer un lot fermé fictif pour vérifier le parcours ou établir le périmètre exact des sources d’un run autorisé. Par exemple :
+
+> Rapport Sales Intelligence sur le lot fermé suivant, au 10 décembre 2026. A1. Mission React freelance. Le client final est confidentiel et le TJM absent. B1. L’annonce React a été retirée. Utilise seulement ces deux records. Vérifie indépendamment le contrat, le rôle et la disponibilité. Garde les exclusions, la couverture et les preuves dans le JSON du rapport. Si un contrôle échoue, indique ce qui reste en attente.
+
+Pour un essai web, indiquer les hôtes et chemins autorisés, les règles d’accès, la date d’observation et les limites de requêtes et de pages. Un brief complexe peut répartir des périmètres indépendants entre deux Workers. Attendre la livraison native des résultats au chat avant d’évaluer la synthèse. Le modèle sélectionné doit réussir le lot fermé et la validation web avant un usage commercial de production.
+
+Les rapports générés restent dans le fil `Bot Chat`. Pour retrouver un résultat, rouvrir le bot et rechercher la date, le titre `Rapport Sales Intelligence` ou la référence de commande. Pour une observation nouvelle, citer le rapport daté et vérifier à nouveau la source. Pour garder une leçon, demander une proposition via `ai-factory-learning` dans le même chat. Les exports historiques sur disque suivent le parcours indiqué dans la capitalisation de la PR 18. [Validation Desktop et limites](../../docs/poc/shared-expertise/README.md) · [Exports historiques](../../docs/research/capitalisation-sales-intelligence.md#profil-desktop-et-accès-aux-rapports)
 
 ## Accès à l'API Runs pour l'évaluation
 
@@ -66,6 +76,6 @@ Après l'évaluation, arrêter le processus au premier plan avec `Ctrl+C`, puis 
 
 ## Périmètre du profil
 
-Le modèle local et Firecrawl anonyme ont des chaînes de repli désactivées. L'API écoute sur `127.0.0.1:18646`, avec un run actif, douze tours et 240 secondes de budget. Le toolset `web` sert à découvrir et lire les annonces. Dans la version testée, `skills.auto_load` exige le toolset `skills`. Il expose aussi `skill_manage`, dont les mutations passent en attente d'approbation avec `skills.write_approval: true`. Le profil POC ne fait appel qu'aux outils web et ne valide aucune écriture de skill. [Chargement des skills](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/agent/system_prompt.py) · [Approbation d'écriture](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/hermes_cli/config_defaults.py)
+Le modèle local et Firecrawl anonyme ont des chaînes de repli désactivées. L’API écoute sur `127.0.0.1:18646`, avec un run actif, douze tours et 240 secondes de budget par exécution. Le profil distribué expose `web`, `skills` et `delegation`. La limite native est de deux enfants simultanés, profondeur un, cinq itérations et 45 secondes par enfant. Le plafond de quatre enfants au total couvre les sessions CLI `oneshot`. Dans le chat interactif, le nombre total de délégations et la réparation unique sont des consignes de la skill. Les écritures `skill_manage` demandent une approbation, et la boucle d’amélioration propose des changements en chat. Les contrôles d’accès aux sites dépendent aussi du comportement du fournisseur web et de ses redirections. Réduire le périmètre si ce comportement ne respecte pas les autorisations de la source. [Chargement des skills](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/agent/system_prompt.py) · [Limites Hermes](https://hermesagent.com/docs/user-guide/features/delegation)
 
 La [procédure d'évaluation](../../docs/poc/sales-intelligence/README.md) vérifie les outils exposés, soumet le brief, lit les événements et contrôle les preuves, le chargement de la skill et le budget. Les sessions, journaux et sorties brutes restent locaux.

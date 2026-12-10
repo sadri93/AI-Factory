@@ -34,7 +34,7 @@ Les essais historiques ont exercé Runs, la recherche web, l'extraction, la dél
 
 | Répertoire | Responsabilité |
 | --- | --- |
-| `agents/` | Distributions versionnées des agents spécialisés et leurs skills. |
+| `agents/` | Distributions versionnées, skills métier et bibliothèque d’expertise partagée par plusieurs profils. |
 | `apps/dashboard` | Présentation de référence et interaction avec Runs. Démonstration MSW et tests hors réseau. |
 | `infrastructure/hermes` | Profil interactif de référence et documentation d'intégration. |
 | `services/mission-engine` | CLI de référence gelée, adaptateur Hermes historique, acquisition, artefacts et scénarios reproductibles. |
