@@ -16,10 +16,12 @@ Utiliser Hermes v0.23.6 et un checkout du commit AI Factory choisi. Publier Shar
 
 ```sh
 uv sync --locked
-export HERMES_HOME="$HOME/.local/share/ai-factory/hermes-ecommerce-pilote"
-hermes profile install ./agents/ecommerce-intelligence --yes
-hermes -p ecommerce-intelligence skills list --enabled-only
-hermes -p ecommerce-intelligence cron list
+(
+  export HERMES_HOME="$HOME/.local/share/ai-factory/hermes-ecommerce-pilote"
+  hermes profile install ./agents/ecommerce-intelligence --yes
+  hermes -p ecommerce-intelligence skills list --enabled-only
+  hermes -p ecommerce-intelligence cron list
+)
 ```
 
 Configurer `AI_FACTORY_WORKSPACE` dans le fichier `.env` du profil dédié avec le chemin absolu du checkout synchronisé. Le processus Hermes doit pouvoir lancer `uv`. Le serveur MCP `evidence` expose `validate_evidence` avec la bibliothèque versionnée. Le serveur `snap_ads` expose la recherche POST par marque et la vérification d’un identifiant dans la bibliothèque publique Snap, fonctions que l’extraction Web par URL ne couvre pas. La recherche retourne une page complète et son curseur. Elle est limitée à la France et transmet à Snap le nom de la marque et les dates. Les résultats restent des métadonnées à qualifier sur les originaux. [Configuration MCP](config.yaml) · [API Snap Ads Gallery](https://developers.snap.com/marketing-api/Ads-Gallery-Api/using-the-api)
@@ -29,6 +31,16 @@ Le profil référence Gemini pour la recherche et la revue explicite, et DeepSee
 ## Utilisation dans Bot Chat
 
 Utiliser un gateway lancé depuis la racine dédiée et y connecter Hermes Desktop. Dans **Bots → Ecommerce Intelligence → Bot Chat**, ouvrir le volet **Routines** pour retrouver les quatre routines et l’historique de leurs exécutions. À l’installation initiale, elles sont en pause et n’ont aucune prochaine exécution. Avant une réinstallation sur un profil existant, vérifier leur état car Hermes le préserve. Les rapports restent dans le stockage natif du profil. [Gateways multi-profils](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-profile-gateways.md) · [Connexion Desktop](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/desktop.md) · [Pilote soumis à approbation](../../docs/poc/ecommerce-intelligence/pilote-7-jours.md)
+
+### Basculer entre les environnements Desktop
+
+Ouvrir Desktop avec la racine personnelle habituelle. Le gateway local sert le profil par défaut et `sales-intelligence`. Le profil E-commerce est servi depuis la racine dédiée du pilote. Ajouter son dashboard Hermes dans **Settings → Gateways → Saved connections → Add connection → Remote gateway**, avec le nom **AI Factory**, une adresse stable sur `127.0.0.1` et le jeton de session propre à ce dashboard. Garder la connexion locale comme primaire. Vérifier la connexion enregistrée avec **Test**. [Registre multi-gateways](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-connection-desktop.md)
+
+Le dashboard E-commerce peut utiliser un service utilisateur qui lance `hermes serve --host 127.0.0.1 --port 19123 --skip-build` avec le `HERMES_HOME` dédié et `HERMES_DASHBOARD_SESSION_TOKEN` pointant vers un fichier privé via `file:<chemin>`. Le dashboard ouvre l’accès Desktop. Le processus scheduler du gateway reste responsable des routines dans sa propre racine. Avant de fixer le port, vérifier qu’aucun dashboard de cette racine n’est déjà actif sur un autre port. [Authentification par jeton](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/web-dashboard.md#deployment-session-token-provider-token-only-deployments)
+
+Dans **Sessions**, sélectionner le gateway puis le profil. Le gateway local donne accès au profil par défaut et à Sales Intelligence. **AI Factory → Ecommerce Intelligence** ouvre le profil métier. **Bots** présente aussi les profils des deux gateways. Avant la bascule, sauvegarder les bases de sessions, le registre et les états de routines. Vérifier la présence des sessions existantes, le maintien des schedulers et l’état des routines de chaque racine après la bascule.
+
+### Essai sur données fictives
 
 Pour le test ci-dessous sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai.
 
