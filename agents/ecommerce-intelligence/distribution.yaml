@@ -1,5 +1,5 @@
 name: ecommerce-intelligence
-version: 0.2.0
+version: 0.3.0
 description: "Read-only e-commerce and marketing research with source evidence and independent review"
 hermes_requires: ">=0.23.6"
 env_requires:

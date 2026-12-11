@@ -12,8 +12,9 @@ provider_routing:
     google/gemini-3.8-flash:
       only: [google-vertex/global]
 platform_toolsets:
-  cli: [web, skills, delegation, mcp-evidence]
-  api_server: [web, skills, delegation, mcp-evidence]
+  cli: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads]
+  api_server: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads]
+  cron: [web, skills, memory, mcp-snap_ads]
 agent:
   max_turns: 16
   run_budget_seconds: 240
@@ -36,8 +37,9 @@ auxiliary:
     provider: openrouter
     model: google/gemini-3.8-flash
 memory:
-  memory_enabled: false
+  memory_enabled: true
   user_profile_enabled: false
+  write_approval: true
 skills:
   auto_load: [ecommerce-mission, ai-factory-research, ai-factory-supervision, ai-factory-model-routing, ai-factory-learning]
   external_dirs: [~/ai-factory-expertise/v1.1.0/skills]
@@ -45,6 +47,9 @@ skills:
   write_approval: true
 curator:
   enabled: false
+cron:
+  catch_up_missed: false
+  allow_agent_scheduling: false
 delegation:
   backend: default
   provider: openrouter
@@ -72,6 +77,20 @@ mcp_servers:
       - "${userHome}/ai-factory-expertise/v1.1.0/evidence_mcp.py"
     tools:
       include: [validate_evidence]
+      prompts: false
+      resources: false
+  snap_ads:
+    command: uv
+    args:
+      - run
+      - --locked
+      - --offline
+      - --project
+      - "${AI_FACTORY_WORKSPACE}"
+      - python
+      - "${AI_FACTORY_WORKSPACE}/agents/ecommerce-intelligence/snap_ads_mcp.py"
+    tools:
+      include: [search_fr_ads, get_ad_original]
       prompts: false
       resources: false
 tools:

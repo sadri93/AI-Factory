@@ -1,0 +1,123 @@
+{
+  "jobs": [
+    {
+      "id": "ec4b8c100001",
+      "name": "E-commerce — Veille de la demande",
+      "prompt": "France, cycle and accessories. Gather dated direct evidence of demand and compare comparable periods or a control. Choose your own queries and consult originals on public authorized sources. Inspect official Google Trends France RSS only as a discovery snapshot, not as history, and distinguish sales, interest, availability and production. Compare with your prior output if available. Report missing sources, primary evidence IDs and origins, coverage/freshness, findings by evidence type and one follow-up query. Output a readable French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "skills": [
+        "product-signal-qualification"
+      ],
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "openrouter",
+      "context_from": [
+        "self"
+      ],
+      "schedule": {
+        "kind": "cron",
+        "expr": "40 8 * * *",
+        "display": "40 8 * * *"
+      },
+      "repeat": {
+        "times": 7
+      },
+      "enabled": false,
+      "state": "paused",
+      "next_run_at": null,
+      "deliver": "local",
+      "timezone": "Europe/Paris",
+      "grace_minutes": 0,
+      "catch_up": false
+    },
+    {
+      "id": "ec4b8c100002",
+      "name": "E-commerce — Produits émergents et avis",
+      "prompt": "Read attached demand watch from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories. Find emerging candidates through recent time series or comparable dates. Seek independent evidence and original consumer reviews on the same product and market when permitted. Record dates, product IDs, provenance, sample construction, recurring and counterevidence, and unknowns. Distinguish an old growing category from a new product. Do not rank as a launchable opportunity without direct evidence, comparable originals and supported economics. Include a falsifiable hypothesis and next test. Output a readable French Markdown report, including rejected products, sales/cost gaps and evidence coverage, even if blocked. Limit to five source calls. Read-only.",
+      "skills": [
+        "product-signal-qualification"
+      ],
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "openrouter",
+      "context_from": [
+        "self",
+        "ec4b8c100001"
+      ],
+      "schedule": {
+        "kind": "cron",
+        "expr": "15 11 * * *",
+        "display": "15 11 * * *"
+      },
+      "repeat": {
+        "times": 7
+      },
+      "enabled": false,
+      "state": "paused",
+      "next_run_at": null,
+      "deliver": "local",
+      "timezone": "Europe/Paris",
+      "grace_minutes": 0,
+      "catch_up": false
+    },
+    {
+      "id": "ec4b8c100003",
+      "name": "E-commerce — Publicités concurrentes",
+      "prompt": "Read attached demand and product findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories, last 90 days. Choose competitors and verify original ads by stable IDs. Use authorized ad libraries and the Snap data tool when available. Start with one page per advertiser, record all rows reviewed and whether pages remain. Verify category, advertiser, dates and geography on originals. Describe message, offer, CTA and format from observable evidence. Distinguish creative metadata from viewed images/video and lifetime impressions from window metrics. Mark sales, CPA and ROAS unknown unless measured. Compare cleanly matched cases or report insufficient coverage. Produce a French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "skills": [
+        "advertising-intelligence"
+      ],
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "openrouter",
+      "context_from": [
+        "self",
+        "ec4b8c100001",
+        "ec4b8c100002"
+      ],
+      "schedule": {
+        "kind": "cron",
+        "expr": "15 14 * * *",
+        "display": "15 14 * * *"
+      },
+      "repeat": {
+        "times": 7
+      },
+      "enabled": false,
+      "state": "paused",
+      "next_run_at": null,
+      "deliver": "local",
+      "timezone": "Europe/Paris",
+      "grace_minutes": 0,
+      "catch_up": false
+    },
+    {
+      "id": "ec4b8c100004",
+      "name": "E-commerce — Expertise et apprentissage",
+      "prompt": "Read attached demand, product and advertising findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. Choose one marketing method from its original source, apply it to a traceable finding, then critique assumptions and attribution. Report a counterexample, the result on a fresh case, gaps and measured progress. Keep failed methods. Propose a narrowly scoped memory update or skill patch with provenance and a fixed replay, and wait for independent review and human approval. Make no skill writes. Output a French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "skills": [
+        "marketing-intelligence"
+      ],
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "openrouter",
+      "context_from": [
+        "self",
+        "ec4b8c100001",
+        "ec4b8c100002",
+        "ec4b8c100003"
+      ],
+      "schedule": {
+        "kind": "cron",
+        "expr": "30 17 * * *",
+        "display": "30 17 * * *"
+      },
+      "repeat": {
+        "times": 7
+      },
+      "enabled": false,
+      "state": "paused",
+      "next_run_at": null,
+      "deliver": "local",
+      "timezone": "Europe/Paris",
+      "grace_minutes": 0,
+      "catch_up": false
+    }
+  ],
+  "updated_at": "2026-12-11T15:18:39.510347+01:00"
+}

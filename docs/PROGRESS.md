@@ -30,6 +30,10 @@
 
 Le dépôt fournit le socle technique et documentaire. Les capacités métier prévues sont recensées dans la [feuille de route](ROADMAP.md).
 
+## Exploitation Hermes E-commerce
+
+Hermes a observé une croissance des ventes de vélos gravel en France à partir de l’Observatoire du cycle. Les annonces et les avis collectés portent sur d’autres catégories. Le Challenger Hermes retient une piste de recherche sur les accessoires et rejette le lancement. Le dossier local documente les originaux, les corrections du contrôle, les propositions d’apprentissage et les reçus. La distribution 0.3.0 installe quatre routines natives en pause, affichées dans Hermes Desktop. Un essai hors modèle a produit et réinjecté un Markdown par la continuité Hermes. Une proposition issue du travail de Hermes sur les avis a été placée en attente dans la mémoire native, sans promotion. Le connecteur Snap a lu deux pages et vérifié un original via MCP. La borne monétaire commune à Bot Chat et au scheduler ainsi que la collecte d’avis actuels restent à qualifier avant le pilote. [Résultats et protocole](poc/ecommerce-intelligence/README.md) · [Pilote soumis à validation](poc/ecommerce-intelligence/pilote-7-jours.md)
+
 ## Cadrage du MVP Hermes-first
 
 La mission CLI du POC a fourni deux sources officielles et un rapport en français. La vérification a relevé une citation hors du texte collecté après troncature. Le noyau enregistre les preuves d’une mission locale et rapproche les URL extraites des candidats découverts. La stabilité des quotas et le parcours de bout en bout avec réutilisation des preuves restent à mesurer. [Protocole](poc/hermes/README.md) · [Rapport vérifié](poc/hermes/rapport.md) · [ADR 0003](adr/0003-mission-engine-core.md)

@@ -12,22 +12,25 @@ Le profil `ecommerce-intelligence` exécute les missions métier dans Hermes. Il
 
 ## Installation dédiée
 
-Utiliser Hermes v0.23.6 et un checkout du commit AI Factory choisi. Publier Shared Expertise 1.1.0 conformément à la procédure du socle. Le script MCP de cette version doit être présent dans le répertoire publié. Depuis la racine du dépôt, après synchronisation, installer le profil natif. [Bibliothèque](../shared-expertise/README.md) · [Distributions Hermes](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/profile-distributions.md)
+Utiliser Hermes v0.23.6 et un checkout du commit AI Factory choisi. Publier Shared Expertise 1.1.0 conformément à la procédure du socle. Le script MCP de cette version doit être présent dans le répertoire publié. Installer le profil dans une racine Hermes dédiée au pilote pour limiter la recherche d’historique à ses sessions. Depuis la racine du dépôt, après synchronisation, installer le profil natif. [Bibliothèque](../shared-expertise/README.md) · [Distributions Hermes](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/profile-distributions.md)
 
 ```sh
 uv sync --locked
+export HERMES_HOME="$HOME/.local/share/ai-factory/hermes-ecommerce-pilote"
 hermes profile install ./agents/ecommerce-intelligence --yes
 hermes -p ecommerce-intelligence skills list --enabled-only
-hermes -p ecommerce-intelligence gateway status
+hermes -p ecommerce-intelligence cron list
 ```
 
-Configurer `AI_FACTORY_WORKSPACE` dans le fichier `.env` du profil dédié avec le chemin absolu du checkout synchronisé. Le processus Hermes doit pouvoir lancer `uv`. Le serveur MCP `evidence` lance le vérificateur de la bibliothèque versionnée avec `uv run --locked --offline` et expose uniquement `validate_evidence`. Contrôler sa présence dans une nouvelle conversation avant de lancer une mission importante. [Configuration MCP](config.yaml) · [Découverte et filtrage MCP](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/mcp.md)
+Configurer `AI_FACTORY_WORKSPACE` dans le fichier `.env` du profil dédié avec le chemin absolu du checkout synchronisé. Le processus Hermes doit pouvoir lancer `uv`. Le serveur MCP `evidence` expose `validate_evidence` avec la bibliothèque versionnée. Le serveur `snap_ads` expose la recherche POST par marque et la vérification d’un identifiant dans la bibliothèque publique Snap, fonctions que l’extraction Web par URL ne couvre pas. La recherche retourne une page complète et son curseur. Elle est limitée à la France et transmet à Snap le nom de la marque et les dates. Les résultats restent des métadonnées à qualifier sur les originaux. [Configuration MCP](config.yaml) · [API Snap Ads Gallery](https://developers.snap.com/marketing-api/Ads-Gallery-Api/using-the-api)
 
 Le profil référence Gemini pour la recherche et la revue explicite, et DeepSeek pour les Workers. Une revue déléguée utilise un contexte frais et la route enfant configurée. Les routes ont été mesurées sur les lots de la PR 20. Avant tout appel payant, vérifier la disponibilité et les tarifs, autoriser l’identifiant OpenRouter du profil et établir une borne de dépense couvrant le Manager, les Workers, les revues et les outils. Comptabiliser l’engagé historique dans la cible de 5 USD et le plafond de 10 USD de l’étape. Une limite de crédit OpenRouter peut laisser terminer des requêtes déjà parties et les plafonds de tours et de temps de Hermes sont des limites d’exécution. Suspendre les appels payants si leur borne ne peut pas être garantie. [Mesures PR 20](../../docs/poc/shared-expertise/execution/README.md#modèles-et-coût) · [Limite de clé OpenRouter](https://learn.openrouter.ai/courses/first-request/create-an-api-key)
 
 ## Utilisation dans Bot Chat
 
-Dans Hermes Desktop, ouvrir **Bots → Ecommerce Intelligence → Bot Chat** après le rescan du gateway. Pour ce test sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai. [Gateways multi-profils](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-profile-gateways.md)
+Utiliser un gateway lancé depuis la racine dédiée et y connecter Hermes Desktop. Dans **Bots → Ecommerce Intelligence → Bot Chat**, ouvrir le volet **Routines** pour retrouver les quatre routines et l’historique de leurs exécutions. À l’installation initiale, elles sont en pause et n’ont aucune prochaine exécution. Avant une réinstallation sur un profil existant, vérifier leur état car Hermes le préserve. Les rapports restent dans le stockage natif du profil. [Gateways multi-profils](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-profile-gateways.md) · [Connexion Desktop](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/desktop.md) · [Pilote soumis à approbation](../../docs/poc/ecommerce-intelligence/pilote-7-jours.md)
+
+Pour le test ci-dessous sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai.
 
 > /product-signal-qualification Qualifie au 11 décembre 2026 les observations fictives sur P01. Le registre de la boutique indique 140 unités effectivement vendues en novembre. Un outil de marché estime 200 à 350 ventes sur douze mois sans méthode publiée. La plateforme affiche 2 300 vues et 21 avis. Utilise uniquement ces observations. Indique les inconnues sur les ventes et la rentabilité.
 
