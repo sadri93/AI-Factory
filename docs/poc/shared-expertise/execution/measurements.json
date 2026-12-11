@@ -1,8 +1,8 @@
 {
   "observed_on": "2026-12-10",
   "runtime": "Hermes 0.23.6 a6d60eda2aa6",
-  "reported_cost_usd": 0.359955625,
-  "booked_usd": 3.021749432,
+  "reported_cost_usd": 0.36281835,
+  "booked_usd": 3.024612142,
   "calls_by_run_and_model": [
     {
       "run": "advanced",
@@ -193,6 +193,37 @@
       "unsettled_upper_usd": 0.0,
       "reported_prompt_tokens": 11578,
       "reported_completion_tokens": 1744
+    },
+    {
+      "run": "autonomous-web",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.000974677,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 12526,
+      "reported_completion_tokens": 1292
+    },
+    {
+      "run": "autonomous-web-live",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.001141743,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 13908,
+      "reported_completion_tokens": 1979
+    },
+    {
+      "run": "deployed-qualification",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.000746305,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 8985,
+      "reported_completion_tokens": 28
     }
-  ]
+  ],
+  "last_observed_on": "2026-12-11"
 }

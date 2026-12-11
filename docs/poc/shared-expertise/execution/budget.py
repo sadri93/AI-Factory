@@ -9,6 +9,8 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Lock
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 MODELS = {
@@ -20,6 +22,102 @@ MODELS = {
 CONTEXT_LIMIT = 1_048_576
 OUTPUT_LIMIT = 4096
 HARD_CAP = 5_000_000_000
+PUBLIC_JOB_APIS = {
+    "jobicy.com": (
+        "/api/v2/remote-jobs",
+        "tag",
+        "count",
+        "geo",
+        "france",
+        {
+            "url",
+            "jobTitle",
+            "companyName",
+            "jobType",
+            "jobGeo",
+            "pubDate",
+        },
+    ),
+    "himalayas.app": (
+        "/jobs/api/search",
+        "q",
+        "limit",
+        "country",
+        "FR",
+        {
+            "guid",
+            "title",
+            "companyName",
+            "employmentType",
+            "locationRestrictions",
+            "pubDate",
+            "expiryDate",
+        },
+    ),
+}
+
+
+def public_job_source(payload: dict[str, object]) -> tuple[str, set[str]]:
+    source = urlsplit(str(payload.get("url", "")))
+    if source.scheme != "https" or source.netloc not in PUBLIC_JOB_APIS:
+        raise ValueError("Public benchmark source is outside the authorized APIs")
+    endpoint, keyword, count, region, region_value, fields = PUBLIC_JOB_APIS[
+        source.netloc
+    ]
+    query = parse_qs(source.query, keep_blank_values=True, strict_parsing=True)
+    if (
+        source.path != endpoint
+        or source.fragment
+        or query.keys() != {keyword, count, region}
+        or query[region] != [region_value]
+        or query[count] != ["3"]
+        or len(query[keyword]) != 1
+        or query[keyword][0].casefold() not in {"react", "typescript", "javascript"}
+        or payload.get("formats") != ["markdown"]
+    ):
+        raise ValueError(
+            "Public benchmark requires a bounded query on the authorized API path"
+        )
+    return source.netloc, fields
+
+
+def project_public_jobs(
+    body: dict[str, object], source_url: str, fields: set[str]
+) -> str:
+    data = body.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("markdown"), str):
+        raise ValueError("Scrape reply does not contain a source body")
+    metadata = data.get("metadata")
+    final_url = (
+        (metadata.get("url") or metadata.get("sourceURL"))
+        if isinstance(metadata, dict)
+        else None
+    )
+    if final_url and final_url != source_url:
+        raise ValueError("Scrape reply reports a different source URL")
+    markdown = data["markdown"]
+    start = markdown.find("{")
+    if start < 0:
+        raise ValueError("Scrape reply does not contain the JSON job feed")
+    feed, _ = json.JSONDecoder().raw_decode(markdown[start:])
+    if not isinstance(feed, dict) or not isinstance(feed.get("jobs"), list):
+        raise ValueError("Scrape reply does not match the public job feed")
+    jobs = [
+        {
+            key: value
+            for key, value in item.items()
+            if key in fields
+            and (
+                isinstance(value, (str, int))
+                or (
+                    isinstance(value, list)
+                    and all(isinstance(part, str) for part in value)
+                )
+            )
+        }
+        for item in feed["jobs"][:3]
+    ]
+    return json.dumps({"jobs": jobs}, ensure_ascii=False)
 
 
 @contextmanager
@@ -91,19 +189,58 @@ def meter(path: Path, identifier: str, content: str, elapsed: float) -> None:
             event.update({"booked": billed, "usage": usage})
 
 
-def run_hermes(runtime: Path, path: Path, run: str, target: int) -> int:
+def run_hermes(
+    runtime: Path, path: Path, run: str, target: int, public_jobs: bool
+) -> int:
     os.environ["HERMES_SINGLE_QUERY_SESSION"] = "1"
     sys.path.insert(0, str(runtime))
     import hermes_bootstrap  # noqa: F401
     import httpx
 
     original = httpx.Client.send
+    requested_hosts: set[str] = set()
+    request_lock = Lock()
+
+    def scrape(
+        client: httpx.Client, request: httpx.Request, kwargs: dict[str, object]
+    ) -> httpx.Response:
+        if not public_jobs or any(
+            name in request.headers for name in ("authorization", "cookie", "x-api-key")
+        ):
+            raise RuntimeError(
+                "Experiment permits only explicitly enabled anonymous extraction"
+            )
+        payload = json.loads(request.read())
+        host, fields = public_job_source(payload)
+        with request_lock:
+            if host in requested_hosts:
+                raise RuntimeError("Public benchmark allows one request per source")
+            requested_hosts.add(host)
+        kwargs["follow_redirects"] = False
+        response = original(client, request, **kwargs)
+        if not response.is_success:
+            return response
+        try:
+            projected = project_public_jobs(response.json(), payload["url"], fields)
+        except (ValueError, AttributeError):
+            return httpx.Response(
+                422,
+                request=request,
+                text="Anonymous extractor did not return a usable JSON job feed",
+            )
+        return httpx.Response(
+            200,
+            request=request,
+            json={"success": True, "data": {"markdown": projected}},
+        )
 
     def send(
         client: httpx.Client, request: httpx.Request, **kwargs: object
     ) -> httpx.Response:
         if request.method != "POST":
             return original(client, request, **kwargs)
+        if request.url == "https://api.firecrawl.dev/v2/scrape":
+            return scrape(client, request, kwargs)
         if (
             request.url.host != "openrouter.ai"
             or request.url.path != "/api/v1/chat/completions"
@@ -240,13 +377,22 @@ def main() -> int:
     parser.add_argument("--ledger", required=True, type=Path)
     parser.add_argument("--run", required=True)
     parser.add_argument("--target-usd", type=int, default=3, choices=range(1, 6))
+    parser.add_argument(
+        "--public-jobs",
+        action="store_true",
+        help="Allow the two anonymous, filtered public job extracts",
+    )
     args = parser.parse_args()
     if not os.environ.get("HERMES_HOME"):
         parser.error("Set an isolated HERMES_HOME")
     if Path(os.environ["HERMES_HOME"]).resolve().parent != args.ledger.resolve().parent:
         parser.error("Use a profile directly inside the experiment directory")
     return run_hermes(
-        args.runtime, args.ledger, args.run, args.target_usd * 1_000_000_000
+        args.runtime,
+        args.ledger,
+        args.run,
+        args.target_usd * 1_000_000_000,
+        args.public_jobs,
     )
 
 

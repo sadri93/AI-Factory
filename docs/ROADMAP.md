@@ -16,7 +16,7 @@ Le suivi des jalons livrés et des limites observées est tenu dans le [journal 
 
 ## Capitalisation de l’expertise
 
-La bibliothèque 1.1 qualifie les transmissions Hermes avec des LLM réels, un contrôle strict et un essai complet avec le client Desktop isolé. Le prochain passage compare recherche autonome, extraction à partir d’ancres et qualification guidée sur le même lot web. Mesurer les omissions, les erreurs, le coût et la latence par rôle. L’activation d’une nouvelle route et la promotion des propositions automatisées passent par la validation humaine. [Exécution réelle](poc/shared-expertise/execution/README.md) · [Catalogue](poc/shared-expertise/modeles.md)
+La bibliothèque 1.1 qualifie les transmissions Hermes avec des LLM réels, un contrôle strict et un essai complet avec le client Desktop isolé. Un passage autonome borné lit deux flux publics. Le prochain passage compare recherche autonome, extraction à partir d’ancres et qualification guidée sur un lot web annoté incluant les pages de détail. Mesurer les omissions, les erreurs, le coût et la latence par rôle. L’activation d’une nouvelle route et la promotion des propositions automatisées passent par la validation humaine. [Exécution réelle](poc/shared-expertise/execution/README.md) · [Catalogue](poc/shared-expertise/modeles.md)
 
 Les nouveaux rapports de chat réutilisent l’historique de session. Qualifier ensuite un historique métier réimportable et la consultation des rapports antérieurs, en commençant par une preuve de reprise, d’identité et de rétention. Évaluer l’usage de l’Artifact Store pour relire les preuves attachées. [ADR 0012](adr/0012-expertise-mutualisee.md) · [Contrat artefacts](adr/0006-artefacts-acquisition.md)
 
