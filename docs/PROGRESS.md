@@ -2,6 +2,7 @@
 
 | Jalon | État vérifié |
 | --- | --- |
+| Séparation Codex–Hermes et profil e-commerce | Rôles, attribution des résultats et priorité e-commerce versionnés. La distribution a été installée avec Hermes v0.23.6 en environnement séparé. Hermes liste cinq skills métier et les quatre skills du socle 1.1.0. Le contrat exige les objets natifs des Workers. Le test stdio accepte le bundle conforme et rejette le paquet absent et l’ancienne enveloppe. Pytest et Ruff passent. La recherche e-commerce réelle et les dossiers de lancement restent à qualifier avec une route OpenRouter dédiée et un plafond de dépense vérifiable. [Décision](adr/0014-hermes-metier-ecommerce-marketing.md) · [Protocole](poc/ecommerce-intelligence/README.md) |
 | Initialisation du monorepo | Package `fleet-engine` installable sous Python 3.12 avec uv. Test d’import opérationnel et autres composants documentés sous forme de squelettes. [ADR 0001](adr/0001-workspace-uv.md) |
 | Dépôt GitHub et CI | Workflow GitHub Actions intégré à `main`. Le premier run de la PR a validé la résolution des dépendances, Ruff, Pytest et la construction du package. [PR n° 1](https://github.com/sadri93/AI-Factory/pull/1) |
 | Contexte du projet | Vision, feuille de route et suivi reliés depuis le README. Les liens internes ont été vérifiés. [Règles de lecture et de mise à jour](../AGENTS.md) |

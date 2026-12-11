@@ -53,6 +53,22 @@ async def test_stdio_tool_checks_actual_json_dates() -> None:
         bad = await session.call_tool(
             "validate_evidence", {"bundle": {**bundle, "packets": []}}
         )
+        wrapped = await session.call_tool(
+            "validate_evidence",
+            {
+                "bundle": {
+                    **bundle,
+                    "packets": [
+                        {
+                            "packet": bundle["packets"][0],
+                            "decisions": bundle["report"]["decisions"],
+                        }
+                    ],
+                }
+            },
+        )
     assert good.structuredContent and good.structuredContent["valid"] is True
     assert bad.structuredContent and bad.structuredContent["valid"] is False
     assert "Packet scopes mismatch" in bad.structuredContent["message"]
+    assert wrapped.structuredContent and wrapped.structuredContent["valid"] is False
+    assert "packets.0.packet" in wrapped.structuredContent["message"]

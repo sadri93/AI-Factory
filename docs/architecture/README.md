@@ -1,8 +1,12 @@
 # Architecture AI Factory
 
-Hermes Agent porte l'exécution des missions, les sessions et leur suivi. AI Factory spécialise cette exécution pour un besoin métier et vérifie les résultats avant de les intégrer à un historique commercial. Pour chaque besoin, examiner la capacité native, sa configuration, une skill existante, un plugin, un outil ou un serveur MCP compatible, puis une solution open source. Une implémentation propre répond à un écart observé avec la version installée et mesuré sur un scénario représentatif. [ADR 0009](../adr/0009-hermes-runtime.md) · [ADR 0010](../adr/0010-premier-cas-usage-commercial.md)
+Hermes Agent porte l'exécution des missions, les sessions et leur suivi. AI Factory spécialise cette exécution pour un besoin métier et vérifie les résultats avant de les intégrer à un historique commercial. Pour chaque besoin, examiner la capacité native, sa configuration, une skill existante, un plugin, un outil ou un serveur MCP compatible, puis une solution open source. Une implémentation propre répond à un écart observé avec la version installée et mesuré sur un scénario représentatif. [ADR 0009](../adr/0009-hermes-runtime.md)
 
-## MVP Hermes-first
+## Profil E-commerce & Marketing Intelligence
+
+L’opérateur soumet un brief dans Hermes Desktop ou la CLI. Le profil charge ses skills de recherche et de supervision, choisit ses acquisitions et délègue à des Workers Hermes lorsque les périmètres sont indépendants. Une revue dans un contexte frais conteste les conclusions importantes. Le serveur MCP vérifie la cohérence entre plan, paquets, textes originaux, verdicts et rapport. Hermes publie le rapport dans le chat et propose les changements de méthode à partir du résultat. Codex intervient sur le dépôt, les intégrations, les benchmarks indépendants et la vérification. La provenance identifie les contributions de chacun. [Distribution](../../agents/ecommerce-intelligence/README.md) · [ADR 0013](../adr/0013-preuves-et-routage-hermes.md) · [ADR 0014](../adr/0014-hermes-metier-ecommerce-marketing.md)
+
+## Référence Sales Intelligence
 
 Le POC commercial installe une distribution de profil avec `hermes profile install` et soumet le brief directement au gateway du profil. L'API Runs fournit l'admission idempotente, le suivi des états, les événements SSE, l'arrêt et le résultat. Le dashboard de référence utilise la même API via un proxy Vite. [Profil Sales Intelligence](../../agents/sales-intelligence/README.md) · [Dashboard](../../apps/dashboard/README.md) · [API Runs](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/features/api-server.md)
 
