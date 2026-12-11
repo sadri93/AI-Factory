@@ -3,12 +3,12 @@
     {
       "id": "ec4b8c100001",
       "name": "E-commerce — Veille de la demande",
-      "prompt": "France, cycle and accessories. Gather dated direct evidence of demand and compare comparable periods or a control. Choose your own queries and consult originals on public authorized sources. Inspect official Google Trends France RSS only as a discovery snapshot, not as history, and distinguish sales, interest, availability and production. Compare with your prior output if available. Report missing sources, primary evidence IDs and origins, coverage/freshness, findings by evidence type and one follow-up query. Output a readable French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "prompt": "France, cycle and accessories. Gather dated direct evidence of demand and compare comparable periods or a control. Choose your own queries and consult originals on public authorized sources. Inspect official Google Trends France RSS only as a discovery snapshot, not as history, and distinguish sales, interest, availability and production. Compare with your prior output if available. Report missing sources, primary evidence IDs and origins, coverage/freshness, findings by evidence type and one follow-up query. Output a readable French Markdown report even if blocked. Limit to five source calls. Read-only. For official public counters, use market_signals; Wikipedia readership is global across users of the French edition. Keep observation and publication timestamps separate.",
       "skills": [
         "product-signal-qualification"
       ],
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "openrouter",
+      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self"
       ],
@@ -31,12 +31,12 @@
     {
       "id": "ec4b8c100002",
       "name": "E-commerce — Produits émergents et avis",
-      "prompt": "Read attached demand watch from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories. Find emerging candidates through recent time series or comparable dates. Seek independent evidence and original consumer reviews on the same product and market when permitted. Record dates, product IDs, provenance, sample construction, recurring and counterevidence, and unknowns. Distinguish an old growing category from a new product. Do not rank as a launchable opportunity without direct evidence, comparable originals and supported economics. Include a falsifiable hypothesis and next test. Output a readable French Markdown report, including rejected products, sales/cost gaps and evidence coverage, even if blocked. Limit to five source calls. Read-only.",
+      "prompt": "Read attached demand watch from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories. Find emerging candidates through recent time series or comparable dates. Seek independent evidence and original consumer reviews on the same product and market when permitted. Record dates, product IDs, provenance, sample construction, recurring and counterevidence, and unknowns. Distinguish an old growing category from a new product. Do not rank as a launchable opportunity without direct evidence, comparable originals and supported economics. Include a falsifiable hypothesis and next test. Output a readable French Markdown report, including rejected products, sales/cost gaps and evidence coverage, even if blocked. Limit to five source calls. Read-only. Use competitor product matrices and review sampling. Cite original IDs or item URLs and preserve contradictory evidence.",
       "skills": [
         "product-signal-qualification"
       ],
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "openrouter",
+      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001"
@@ -60,12 +60,12 @@
     {
       "id": "ec4b8c100003",
       "name": "E-commerce — Publicités concurrentes",
-      "prompt": "Read attached demand and product findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories, last 90 days. Choose competitors and verify original ads by stable IDs. Use authorized ad libraries and the Snap data tool when available. Start with one page per advertiser, record all rows reviewed and whether pages remain. Verify category, advertiser, dates and geography on originals. Describe message, offer, CTA and format from observable evidence. Distinguish creative metadata from viewed images/video and lifetime impressions from window metrics. Mark sales, CPA and ROAS unknown unless measured. Compare cleanly matched cases or report insufficient coverage. Produce a French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "prompt": "Read attached demand and product findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. France, cycle and accessories, last 90 days. Choose competitors and verify original ads by stable IDs. Use authorized ad libraries and the Snap data tool when available. Start with one page per advertiser, record all rows reviewed and whether pages remain. Verify category, advertiser, dates and geography on originals. Describe message, offer, CTA and format from observable evidence. Distinguish creative metadata from viewed images/video and lifetime impressions from window metrics. Mark sales, CPA and ROAS unknown unless measured. Compare cleanly matched cases or report insufficient coverage. Produce a French Markdown report even if blocked. Limit to five source calls. Read-only. Keep a comparison matrix with advertisers in the same geography and period; reject off-category and ambiguous payer records before comparing. Query one advertiser at a time. Stop this source on HTTP 429 and record any Retry-After value. Do not retry within the routine or conclude the brand has no ads.",
       "skills": [
         "advertising-intelligence"
       ],
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "openrouter",
+      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001",
@@ -90,12 +90,12 @@
     {
       "id": "ec4b8c100004",
       "name": "E-commerce — Expertise et apprentissage",
-      "prompt": "Read attached demand, product and advertising findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. Choose one marketing method from its original source, apply it to a traceable finding, then critique assumptions and attribution. Report a counterexample, the result on a fresh case, gaps and measured progress. Keep failed methods. Propose a narrowly scoped memory update or skill patch with provenance and a fixed replay, and wait for independent review and human approval. Make no skill writes. Output a French Markdown report even if blocked. Limit to five source calls. Read-only.",
+      "prompt": "Read attached demand, product and advertising findings from this profile if present. Quote dates and carry only relevant verified facts forward. Flag stale or missing reports. Choose one marketing method from its original source, apply it to a traceable finding, then critique assumptions and attribution. Report a counterexample, the result on a fresh case, gaps and measured progress. Keep failed methods. Propose a narrowly scoped memory update or skill patch with provenance and a fixed replay, and wait for independent review and human approval. Make no skill writes. Output a French Markdown report even if blocked. Limit to five source calls. Read-only. Frame a test with a control, pre-specified denominator and counterexample. Keep review use-start dates, relative display ages and publication dates distinct. A date enters the publication window only when the original identifies it as such.",
       "skills": [
         "marketing-intelligence"
       ],
       "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "openrouter",
+      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001",

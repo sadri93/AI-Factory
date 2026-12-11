@@ -1,20 +1,20 @@
 model:
-  provider: openrouter
-  default: google/gemini-3.8-flash
+  provider: custom:ecommerce-budget
+  default: deepseek/deepseek-v4.1-flash-1017
   context_length: 65536
+providers:
+  ecommerce-budget:
+    api: http://127.0.0.1:19124/v1
+    key_env: AI_FACTORY_INFERENCE_TOKEN
+    transport: chat_completions
+    models:
+      deepseek/deepseek-v4.1-flash-1017: {prompt_caching: false}
+      google/gemini-3.8-flash: {prompt_caching: false}
 fallback_providers: []
-provider_routing:
-  require_parameters: true
-  data_collection: deny
-  models:
-    deepseek/deepseek-v4.1-flash-1017:
-      only: [deepinfra/fp8]
-    google/gemini-3.8-flash:
-      only: [google-vertex/global]
 platform_toolsets:
-  cli: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads]
-  api_server: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads]
-  cron: [web, skills, memory, mcp-snap_ads]
+  cli: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
+  api_server: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
+  cron: [web, skills, memory, mcp-snap_ads, mcp-market_signals]
 agent:
   max_turns: 16
   run_budget_seconds: 240
@@ -34,7 +34,7 @@ auxiliary:
   background_review:
     enabled: false
   review:
-    provider: openrouter
+    provider: custom:ecommerce-budget
     model: google/gemini-3.8-flash
 memory:
   memory_enabled: true
@@ -50,9 +50,10 @@ curator:
 cron:
   catch_up_missed: false
   allow_agent_scheduling: false
+  max_parallel_jobs: 1
 delegation:
   backend: default
-  provider: openrouter
+  provider: custom:ecommerce-budget
   model: deepseek/deepseek-v4.1-flash-1017
   max_iterations: 5
   max_concurrent_children: 2
@@ -91,6 +92,20 @@ mcp_servers:
       - "${AI_FACTORY_WORKSPACE}/agents/ecommerce-intelligence/snap_ads_mcp.py"
     tools:
       include: [search_fr_ads, get_ad_original]
+      prompts: false
+      resources: false
+  market_signals:
+    command: uv
+    args:
+      - run
+      - --locked
+      - --offline
+      - --project
+      - "${AI_FACTORY_WORKSPACE}"
+      - python
+      - "${AI_FACTORY_WORKSPACE}/agents/ecommerce-intelligence/market_signals_mcp.py"
+    tools:
+      include: [trends_fr_snapshot, pageviews_fr_wikipedia]
       prompts: false
       resources: false
 tools:

@@ -9,6 +9,7 @@ Le profil `ecommerce-intelligence` exécute les missions métier dans Hermes. Il
 | `/advertising-intelligence` | Examiner des publicités concurrentes, leurs messages, leurs performances documentées et leurs limites. |
 | `/marketing-intelligence` | Acquérir des méthodes sourcées, préparer une stratégie originale ou analyser une expérience. |
 | `/supplier-profit-intelligence` | Comparer les fournisseurs et construire des scénarios économiques documentés. |
+| `/market-evidence-methods` | Comparer des offres, échantillonner des avis et formuler une expérience réfutable. Candidate réservée à la qualification jusqu’à validation. |
 
 ## Installation dédiée
 
@@ -26,7 +27,9 @@ uv sync --locked
 
 Configurer `AI_FACTORY_WORKSPACE` dans le fichier `.env` du profil dédié avec le chemin absolu du checkout synchronisé. Le processus Hermes doit pouvoir lancer `uv`. Le serveur MCP `evidence` expose `validate_evidence` avec la bibliothèque versionnée. Le serveur `snap_ads` expose la recherche POST par marque et la vérification d’un identifiant dans la bibliothèque publique Snap, fonctions que l’extraction Web par URL ne couvre pas. La recherche retourne une page complète et son curseur. Elle est limitée à la France et transmet à Snap le nom de la marque et les dates. Les résultats restent des métadonnées à qualifier sur les originaux. [Configuration MCP](config.yaml) · [API Snap Ads Gallery](https://developers.snap.com/marketing-api/Ads-Gallery-Api/using-the-api)
 
-Le profil référence Gemini pour la recherche et la revue explicite, et DeepSeek pour les Workers. Une revue déléguée utilise un contexte frais et la route enfant configurée. Les routes ont été mesurées sur les lots de la PR 20. Avant tout appel payant, vérifier la disponibilité et les tarifs, autoriser l’identifiant OpenRouter du profil et établir une borne de dépense couvrant le Manager, les Workers, les revues et les outils. Comptabiliser l’engagé historique dans la cible de 5 USD et le plafond de 10 USD de l’étape. Une limite de crédit OpenRouter peut laisser terminer des requêtes déjà parties et les plafonds de tours et de temps de Hermes sont des limites d’exécution. Suspendre les appels payants si leur borne ne peut pas être garantie. [Mesures PR 20](../../docs/poc/shared-expertise/execution/README.md#modèles-et-coût) · [Limite de clé OpenRouter](https://learn.openrouter.ai/courses/first-request/create-an-api-key)
+Le profil utilise DeepSeek pour les missions courantes et Gemini pour le Challenger. Le fournisseur nommé `ecommerce-budget` pointe sur le contrôle local d’inférence. Fournir `AI_FACTORY_INFERENCE_TOKEN` au seul profil. Le contrôle détient la clé OpenRouter autorisée dans sa mémoire de processus. Les routes de fond et les appels interactifs utilisent le même journal d’admission. Le contrôle réserve le coût majoré avant de transmettre une requête et conserve la réservation en l’absence de reçu. [Décision et contraintes](../../docs/adr/0015-plafond-inference-ecommerce.md)
+
+Le serveur MCP `market_signals` expose deux lectures publiques bornées, le flux Trends France et les vues Wikimedia de l’édition en français. La skill candidate décrit comment comparer dates, catégories et périmètres, et comment documenter les avis et les refus. [Audit des catalogues et sources](../../docs/poc/ecommerce-intelligence/competences-et-sources.md)
 
 ## Utilisation dans Bot Chat
 

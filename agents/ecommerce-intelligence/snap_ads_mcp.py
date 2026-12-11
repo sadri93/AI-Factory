@@ -107,6 +107,16 @@ def read_source(
         ) as response:
             payload = response.read(MAX_BYTES + 1)
     except HTTPError as exc:
+        if exc.code == 429:
+            retry = exc.headers.get("Retry-After", "")
+            delay = (
+                f" Retry-After: {retry} seconds."
+                if retry.isascii() and retry.isdecimal() and len(retry) < 8
+                else ""
+            )
+            raise ValueError(
+                f"Snap Ads Gallery returned HTTP 429. Stop calls for this run.{delay}"
+            ) from None
         raise ValueError(f"Snap Ads Gallery returned HTTP {exc.code}") from None
     except (URLError, TimeoutError):
         raise ValueError("Snap Ads Gallery unavailable") from None

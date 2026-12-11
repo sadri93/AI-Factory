@@ -50,4 +50,10 @@ Utiliser les sources publiques autorisées et uniquement une formule d’outil g
 
 Les rapports de routine sont accessibles dans **Routines → historique d’exécution** et dans `cron/output/<id>/<horodatage>.md` du profil. Les missions manuelles suivent la [procédure d’archivage](../../../agents/ecommerce-intelligence/README.md#rapport-markdown). Une revue d’activation confirme aussi des lectures originales de demande et d’avis actuels depuis le profil. Snap fournit des métadonnées publiques, et l’observation des visuels dépend de l’accès autorisé au support.
 
+## Préparation de l’activation
+
+La qualification a exécuté les quatre routines manuellement dans un profil distinct et a relu les résultats dans Hermes. Les fiches marchandes et les avis ont fourni des pistes sur les sacoches de vélo avec des dates de publication difficiles à établir. Le sous-lot publicitaire reste sans original de la catégorie après une limitation de débit et une relance à résultat vide. À J1, relever la couverture réelle de ces deux canaux. Suspendre la routine concernée si le refus d’accès persiste et garder son rapport partiel. [Protocole des sources](competences-et-sources.md)
+
+Après accord, initialiser un registre séparé pour le pilote et protéger le même endpoint local avec la clé et le plafond approuvés. Le paramètre `--ends-at` du service à 10 USD fixe la fin explicite de la fenêtre, au début de J8 en heure de Paris. Vérifier la connexion et les routes dans Bot Chat. Reprendre ensuite les routines explicitement, dans la fenêtre validée. La date de fin du garde-fou borne aussi un retard du compteur natif. [Contrôle d’admission](../../adr/0015-plafond-inference-ecommerce.md)
+
 **Validation demandée.** Accord sur sept jours consécutifs, le périmètre France cycle et accessoires, le plafond cumulé de 10 USD et ces critères d’arrêt. La qualification de la borne et des accès reste une condition d’activation.
