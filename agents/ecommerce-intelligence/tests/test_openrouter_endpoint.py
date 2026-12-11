@@ -79,6 +79,15 @@ def test_missing_ledger_does_not_reset_budget(tmp_path: Path) -> None:
         guard.reserve(tmp_path / "absent.json", 10, 100, MODEL, "deepinfra/fp8")
 
 
+def test_pilot_stops_new_admission_at_eight_dollars(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger.json"
+    initial = json.dumps([{"booked": 8 * guard.NANODOLLARS}])
+    ledger.write_text(initial)
+    with pytest.raises(web.HTTPPaymentRequired):
+        guard.reserve(ledger, 1, 10 * guard.NANODOLLARS, MODEL, "deepinfra/fp8")
+    assert ledger.read_text() == initial
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("expired", [False, True])
 async def test_reject_exhausted_or_expired_admission_over_http(

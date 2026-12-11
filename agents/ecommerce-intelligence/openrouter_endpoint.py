@@ -23,6 +23,8 @@ MODELS = {
     "google/gemini-3.8-flash": ("google-vertex/global", 750, 3750),
 }
 NANODOLLARS = 1_000_000_000
+PILOT_CAP = 10 * NANODOLLARS
+PILOT_ADMISSION_LIMIT = 8 * NANODOLLARS
 CONTEXT_LIMIT = 1_048_576
 OUTPUT_LIMIT = 4096
 MAX_REPLY_BYTES = 2_000_000
@@ -132,7 +134,9 @@ def locked_ledger(path: Path) -> Iterator[list[dict[str, JsonValue]]]:
 def reserve(path: Path, amount: int, cap: int, model: str, route: str) -> str:
     identifier = uuid4().hex
     with locked_ledger(path) as entries:
-        if sum(int(str(row["booked"])) for row in entries) + amount > cap:
+        spent = sum(int(str(row["booked"])) for row in entries)
+        admission_limit = PILOT_ADMISSION_LIMIT if cap == PILOT_CAP else cap
+        if spent >= admission_limit or spent + amount > cap:
             raise web.HTTPPaymentRequired(
                 text="AI Factory budget exhausted before inference"
             )
