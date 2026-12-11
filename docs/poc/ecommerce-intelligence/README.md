@@ -10,6 +10,12 @@ Dans une nouvelle conversation de validation, désactiver le toolset Web pour fe
 
 Vérifier dans les traces chaque `output_schema`, le statut des enfants et le JSON de leur champ `summary`. Dans le POC précédent, les Workers avaient validé un schéma ad hoc contenant `packet` et `decisions`. Chaque paquet remis au vérificateur doit avoir exactement `scope` et `observations` à sa racine. Le verdict MCP doit refuser un paquet absent ou enveloppé et accepter le bundle conforme. Les huit observations et leurs localisateurs doivent rester identiques dans la synthèse. Vérifier séparément la classification et la fidélité des citations contre les originaux.
 
+## Vérification d’intégration du 11 décembre 2026
+
+Hermes v0.23.6 a installé le profil isolé et listé les neuf skills. Le client Desktop isolé a ouvert **Bots → Ecommerce Intelligence → Bot Chat**, soumis deux demandes fictives et chargé la skill via son raccourci. Avec Qwen3 4B local et le Web désactivé, le premier tour a demandé le schéma à la mauvaise skill. Le second a restitué 140 ventes observées, 2 300 vues et 21 avis, avec la marge à `null`. Le résultat a été retrouvé après réouverture de Bot Chat. Il omet l’intervalle d’estimation fourni. La skill précise désormais de conserver l’intervalle et de signaler la méthode inconnue. Un essai CLI antérieur avait déclenché une recherche malgré la consigne de lot fermé, d’où la désactivation du toolset Web pour les rejeux fermés.
+
+Le serveur MCP du profil a enregistré un seul outil, `mcp__evidence__validate_evidence`. Le test stdio a accepté un bundle conforme et rejeté un paquet absent ainsi que l’enveloppe historique. Le parcours strict complet sur les huit observations reste à vérifier avec un modèle qualifié. Les essais locaux n’ont engagé aucun appel OpenRouter payant et ne constituent pas une mesure de qualité sur des données de marché.
+
 ## Qualifier une mission autonome
 
 1. Délimiter un petit périmètre en France, une fenêtre datée et des canaux autorisés. Documenter les droits d’accès automatisé, les quotas, les redirections, les données transmises aux fournisseurs et les coûts. Fixer la limite de requêtes et la borne de dépense avant le run. Garder les références évaluées séparées du brief.

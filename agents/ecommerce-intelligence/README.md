@@ -27,7 +27,7 @@ Le profil référence Gemini pour la recherche et la revue explicite, et DeepSee
 
 ## Utilisation dans Bot Chat
 
-Dans Hermes Desktop, ouvrir **Bots → E-commerce Intelligence → Bot Chat** après le rescan du gateway. Pour ce test sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai. [Gateways multi-profils](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-profile-gateways.md)
+Dans Hermes Desktop, ouvrir **Bots → Ecommerce Intelligence → Bot Chat** après le rescan du gateway. Pour ce test sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai. [Gateways multi-profils](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/multi-profile-gateways.md)
 
 > /product-signal-qualification Qualifie au 11 décembre 2026 les observations fictives sur P01. Le registre de la boutique indique 140 unités effectivement vendues en novembre. Un outil de marché estime 200 à 350 ventes sur douze mois sans méthode publiée. La plateforme affiche 2 300 vues et 21 avis. Utilise uniquement ces observations. Indique les inconnues sur les ventes et la rentabilité.
 
