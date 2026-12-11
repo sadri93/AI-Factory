@@ -1,0 +1,11 @@
+name: ecommerce-intelligence
+version: 0.1.0
+description: "Read-only e-commerce and marketing research with source evidence and independent review"
+hermes_requires: ">=0.23.6"
+env_requires:
+  - name: AI_FACTORY_WORKSPACE
+    description: "Absolute path to the locked AI Factory workspace that runs the evidence validator"
+    required: true
+  - name: OPENROUTER_API_KEY
+    description: "Authorized OpenRouter key dedicated to this profile"
+    required: true

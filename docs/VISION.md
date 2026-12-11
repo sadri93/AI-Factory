@@ -2,14 +2,10 @@
 
 AI Factory développe, versionne, déploie et évalue des agents spécialisés. Chaque profil réutilise les méthodes de recherche et de vérification validées par les précédents. Les expériences, mesures et corrections alimentent des propositions d’amélioration relues et testées avant déploiement. Hermes fournit le runtime, les outils natifs, les sessions et les mécanismes d'automatisation. [Architecture](architecture/README.md) · [Expertise mutualisée](../agents/shared-expertise/README.md)
 
-## Premier cas d'usage
+## Priorité E-commerce & Marketing Intelligence
 
-Le premier utilisateur est un développeur senior React, TypeScript et Node.js en freelance. Il veut décider quelles opportunités méritent son temps et préparer une prise de contact à partir de faits vérifiables.
+Hermes doit pouvoir rechercher des tendances et des produits, qualifier leur potentiel sur le marché français, étudier les concurrents, les publicités et les fournisseurs, puis préparer des dossiers de lancement. La Tunisie et d’autres marchés pourront être configurés en fonction des sources accessibles. Chaque décision s’appuie sur des observations datées, des hypothèses explicites et une revue indépendante quand l’enjeu le justifie.
 
-1. Détecter des missions freelance et des signaux de besoin en développement. Distinguer une mission publiée d'un besoin supposé.
-2. Identifier l'entreprise cliente finale et les intermédiaires lorsque les sources le permettent. Vérifier la fraîcheur des annonces, rapprocher les republications et conserver les preuves de chaque source.
-3. Qualifier les opportunités selon les compétences, la séniorité et le tarif journalier moyen (TJM) de l'utilisateur. Rendre visibles les critères inconnus, notamment le budget ou le client final.
-4. Identifier les interlocuteurs professionnels pertinents avec leurs sources, puis préparer une stratégie de prise de contact et des brouillons personnalisés. Toute action commerciale externe exige une validation humaine explicite.
-5. Conserver les opportunités et leurs changements d'état, planifier de nouvelles recherches et mesurer la qualité des résultats, les délais et les coûts.
+Le profil e-commerce appelle les skills marketing selon la mission. Ces skills peuvent évoluer vers un profil Marketing Intelligence indépendant. Hermes acquiert ses connaissances, analyse les expériences et propose les changements de méthode à évaluer. Les études et les dossiers sont accessibles depuis Hermes Desktop. Les campagnes, contacts fournisseurs, commandes et dépenses commerciales exigent une validation humaine explicite. [Profil Hermes](../agents/ecommerce-intelligence/README.md)
 
-Le premier incrément métier évalue la découverte et la qualification avec un seul agent. Les mesures servent de référence pour une comparaison multi-agents. La réutilisation dans d'autres secteurs passe par les profils, les critères, les sources et les skills métier. [Feuille de route](ROADMAP.md)
+Codex développe et maintient AI Factory. Ses audits, références de benchmark et vérifications indépendantes ont leur propre attribution. Les compétences validées restent utilisables depuis Hermes, y compris pour proposer leur propre amélioration. Sales Intelligence conserve ses skills et benchmarks comme référence de non-régression. [Décision](adr/0014-hermes-metier-ecommerce-marketing.md) · [Feuille de route](ROADMAP.md)

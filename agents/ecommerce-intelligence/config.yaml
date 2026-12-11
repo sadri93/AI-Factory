@@ -1,0 +1,92 @@
+model:
+  provider: openrouter
+  default: google/gemini-3.8-flash
+  context_length: 65536
+fallback_providers: []
+provider_routing:
+  require_parameters: true
+  data_collection: deny
+  models:
+    deepseek/deepseek-v4.1-flash-1017:
+      only: [deepinfra/fp8]
+    google/gemini-3.8-flash:
+      only: [google-vertex/global]
+platform_toolsets:
+  cli: [web, skills, delegation, mcp-evidence]
+  api_server: [web, skills, delegation, mcp-evidence]
+agent:
+  max_turns: 16
+  run_budget_seconds: 240
+  api_max_retries: 1
+  auto_recovery_cycles: 0
+  reasoning_effort: low
+  disabled_toolsets: [project, catalog]
+tool_loop_guardrails:
+  loop_caps:
+    max_web_searches: 6
+    max_subagents: 4
+compression:
+  enabled: false
+auxiliary:
+  title_generation:
+    enabled: false
+  background_review:
+    enabled: false
+  review:
+    provider: openrouter
+    model: google/gemini-3.8-flash
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+skills:
+  auto_load: [ecommerce-mission, ai-factory-research, ai-factory-supervision, ai-factory-model-routing, ai-factory-learning]
+  external_dirs: [~/ai-factory-expertise/v1.1.0/skills]
+  project_discovery: false
+  write_approval: true
+curator:
+  enabled: false
+delegation:
+  backend: default
+  provider: openrouter
+  model: deepseek/deepseek-v4.1-flash-1017
+  max_iterations: 5
+  max_concurrent_children: 2
+  oneshot_max_children: 4
+  max_spawn_depth: 1
+  orchestrator_enabled: false
+  child_timeout_seconds: 45
+  reasoning_effort: none
+  auto_resume: false
+  inherit_mcp_toolsets: false
+  fallback_providers: []
+mcp_servers:
+  evidence:
+    command: uv
+    args:
+      - run
+      - --locked
+      - --offline
+      - --project
+      - "${AI_FACTORY_WORKSPACE}"
+      - python
+      - "${userHome}/ai-factory-expertise/v1.1.0/evidence_mcp.py"
+    tools:
+      include: [validate_evidence]
+      prompts: false
+      resources: false
+tools:
+  tool_search:
+    enabled: "off"
+web:
+  backend: firecrawl
+  provider_tier:
+    firecrawl: free
+  keyless_fallback: false
+  keyless_rescue: false
+  cache_enabled: false
+  extract_char_limit: 4800
+  extract_timeout: 20
+security:
+  allow_private_urls: false
+gateway:
+  standalone: false

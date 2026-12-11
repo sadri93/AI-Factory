@@ -1,6 +1,6 @@
 # AI Factory
 
-AI Factory est le dépôt de développement, de versionnement, de déploiement et d'évaluation des agents spécialisés. Hermes Agent exécute les agents et gère leurs sessions. Le premier profil, `sales-intelligence`, recherche et qualifie des missions pour un freelance senior React, TypeScript et Node.js. [Installer le profil](agents/sales-intelligence/README.md) · [Protocole commercial](docs/poc/sales-intelligence/README.md)
+AI Factory est le dépôt de développement, de versionnement, de déploiement et d'évaluation des agents spécialisés. Le profil Hermes `ecommerce-intelligence` est le chantier prioritaire. Sales Intelligence conserve ses skills et ses benchmarks comme référence de non-régression. [Profil E-commerce & Marketing Intelligence](agents/ecommerce-intelligence/README.md) · [Décision](docs/adr/0014-hermes-metier-ecommerce-marketing.md)
 
 Le dashboard React et la CLI historique restent des références exécutables pour le suivi des runs et la relecture des preuves locales. [Tableau de bord](apps/dashboard/README.md) · [Référence e-commerce](docs/legacy/ecommerce/README.md)
 
