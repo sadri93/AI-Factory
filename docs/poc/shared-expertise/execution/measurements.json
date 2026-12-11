@@ -1,0 +1,229 @@
+{
+  "observed_on": "2026-12-10",
+  "runtime": "Hermes 0.23.6 a6d60eda2aa6",
+  "reported_cost_usd": 0.36281835,
+  "booked_usd": 3.024612142,
+  "calls_by_run_and_model": [
+    {
+      "run": "advanced",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.12811875,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 6565,
+      "reported_completion_tokens": 7370
+    },
+    {
+      "run": "after",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 6,
+      "unsettled": 0,
+      "cost_usd": 0.001756807,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 32140,
+      "reported_completion_tokens": 2091
+    },
+    {
+      "run": "after",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 6,
+      "unsettled": 1,
+      "cost_usd": 0.08921535,
+      "unsettled_upper_usd": 0.817152,
+      "reported_prompt_tokens": 87109,
+      "reported_completion_tokens": 13871
+    },
+    {
+      "run": "baseline-advanced",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 1,
+      "unsettled": 1,
+      "cost_usd": 0.01923525,
+      "unsettled_upper_usd": 0.817152,
+      "reported_prompt_tokens": 5187,
+      "reported_completion_tokens": 4092
+    },
+    {
+      "run": "before",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 4,
+      "unsettled": 0,
+      "cost_usd": 0.061857075,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 37822,
+      "reported_completion_tokens": 12387
+    },
+    {
+      "run": "cap-new",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 4,
+      "unsettled": 0,
+      "cost_usd": 0.002491544,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 31967,
+      "reported_completion_tokens": 4565
+    },
+    {
+      "run": "cap-old",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 3,
+      "unsettled": 0,
+      "cost_usd": 0.001857245,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 21956,
+      "reported_completion_tokens": 3013
+    },
+    {
+      "run": "commerce",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 10,
+      "unsettled": 2,
+      "cost_usd": 0.004287645,
+      "unsettled_upper_usd": 0.210337792,
+      "reported_prompt_tokens": 78735,
+      "reported_completion_tokens": 5804
+    },
+    {
+      "run": "commerce-live",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.000795458,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 5261,
+      "reported_completion_tokens": 1490
+    },
+    {
+      "run": "desktop",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.001550203,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 29728,
+      "reported_completion_tokens": 143
+    },
+    {
+      "run": "desktop",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.0063705,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 7934,
+      "reported_completion_tokens": 166
+    },
+    {
+      "run": "economical",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.000761103,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 7249,
+      "reported_completion_tokens": 386
+    },
+    {
+      "run": "parallel",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.001605996,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 11000,
+      "reported_completion_tokens": 2264
+    },
+    {
+      "run": "parallel",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.02331975,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 7411,
+      "reported_completion_tokens": 3011
+    },
+    {
+      "run": "review",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 4,
+      "unsettled": 0,
+      "cost_usd": 0.00249419,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 35025,
+      "reported_completion_tokens": 2520
+    },
+    {
+      "run": "review",
+      "model": "google/gemini-3.8-flash",
+      "receipts": 1,
+      "unsettled": 1,
+      "cost_usd": 0.01098225,
+      "unsettled_upper_usd": 0.817152,
+      "reported_prompt_tokens": 3918,
+      "reported_completion_tokens": 2145
+    },
+    {
+      "run": "sales-live",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.001848727,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 19564,
+      "reported_completion_tokens": 4278
+    },
+    {
+      "run": "verify",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.000429624,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 8553,
+      "reported_completion_tokens": 183
+    },
+    {
+      "run": "learn",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.000978158,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 11578,
+      "reported_completion_tokens": 1744
+    },
+    {
+      "run": "autonomous-web",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.000974677,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 12526,
+      "reported_completion_tokens": 1292
+    },
+    {
+      "run": "autonomous-web-live",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 2,
+      "unsettled": 0,
+      "cost_usd": 0.001141743,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 13908,
+      "reported_completion_tokens": 1979
+    },
+    {
+      "run": "deployed-qualification",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "receipts": 1,
+      "unsettled": 0,
+      "cost_usd": 0.000746305,
+      "unsettled_upper_usd": 0.0,
+      "reported_prompt_tokens": 8985,
+      "reported_completion_tokens": 28
+    }
+  ],
+  "last_observed_on": "2026-12-11"
+}

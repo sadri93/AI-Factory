@@ -121,7 +121,7 @@
       "items": {
         "$ref": "#/$defs/Observation"
       },
-      "maxItems": 4,
+      "maxItems": 16,
       "title": "Observations",
       "type": "array"
     }

@@ -76,7 +76,7 @@ class Observation(Record):
 
 class Packet(Record):
     scope: Scope
-    observations: Annotated[list[Observation], Field(max_length=4)]
+    observations: Annotated[list[Observation], Field(max_length=16)]
 
     @model_validator(mode="after")
     def check_scope(self) -> Self:
@@ -114,7 +114,16 @@ class Report(Record):
     decisions: list[Decision]
 
 
-def unique_index[T: (Scope, Observation, Decision, Check)](
+class ExpectedPacket(Record):
+    id: Identifier
+    locators: list[Locator] = Field(default_factory=list)
+
+
+class ReviewPlan(Record):
+    packets: Annotated[list[ExpectedPacket], Field(min_length=1)]
+
+
+def unique_index[T: (Scope, Observation, Decision, Check, ExpectedPacket)](
     items: list[T],
 ) -> dict[str, T]:
     indexed = {}
@@ -123,6 +132,50 @@ def unique_index[T: (Scope, Observation, Decision, Check)](
             raise ValueError(f"Duplicate ID: {item.id}")
         indexed[item.id] = item
     return indexed
+
+
+def reconcile_strict(
+    report: Report,
+    plan: ReviewPlan,
+    packets: list[Packet],
+    review: Review,
+    sources: dict[str, str],
+) -> None:
+    expected = unique_index(plan.packets)
+    received = unique_index([packet.scope for packet in packets])
+    if expected.keys() != received.keys():
+        raise ValueError(
+            f"Packet scopes mismatch: missing {sorted(expected.keys() - received.keys())}, "
+            f"unexpected {sorted(received.keys() - expected.keys())}"
+        )
+    for packet in packets:
+        planned = set(expected[packet.scope.id].locators)
+        locators = {observation.locator for observation in packet.observations}
+        if planned and planned != locators:
+            raise ValueError(
+                f"{packet.scope.id}: expected source locators do not match packet"
+            )
+    extra = {item.id for item in report.observations} - {
+        item.id for packet in packets for item in packet.observations
+    }
+    if extra:
+        raise ValueError(f"Observations without worker packets: {sorted(extra)}")
+    for scope in report.scopes:
+        original = received.get(scope.id)
+        if original and original.status != "complete" and scope.status == "complete":
+            raise ValueError(f"{scope.id}: incomplete worker scope was promoted")
+    checks = unique_index(review.checks)
+    decisions = unique_index(report.decisions)
+    if checks.keys() != decisions.keys():
+        raise ValueError("Report decisions do not match the reviewed decisions")
+    for decision in decisions.values():
+        check = checks[decision.id]
+        if (
+            check.statement != decision.statement
+            or check.evidence_ids != decision.evidence_ids
+        ):
+            raise ValueError(f"{decision.id}: decision changed after review")
+    reconcile(report, set(expected), packets, review, sources)
 
 
 def reconcile(
@@ -223,6 +276,11 @@ def main() -> None:
         type=Path,
         help="JSON object mapping original locators to source text",
     )
+    check.add_argument(
+        "--strict-plan",
+        type=Path,
+        help="Require every planned packet, source and review check",
+    )
     args = parser.parse_args()
     if args.command == "export-schemas":
         export_schemas()
@@ -244,7 +302,15 @@ def main() -> None:
             if args.sources
             else None
         )
-        reconcile(report, set(args.scope), packets, review, sources)
+        if args.strict_plan:
+            if review is None or sources is None:
+                raise ValueError("Strict verification requires --review and --sources")
+            plan = ReviewPlan.model_validate_json(args.strict_plan.read_bytes())
+            if {packet.id for packet in plan.packets} != set(args.scope):
+                raise ValueError("Planned packet scopes do not match --scope")
+            reconcile_strict(report, plan, packets, review, sources)
+        else:
+            reconcile(report, set(args.scope), packets, review, sources)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Report check failed: {exc}\n")
     print(

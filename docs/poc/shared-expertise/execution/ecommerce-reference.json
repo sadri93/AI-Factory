@@ -1,0 +1,10 @@
+{
+  "A01": "sales",
+  "A02": "estimate",
+  "A03": "popularity",
+  "A04": "cost",
+  "B01": "popularity",
+  "B02": "price",
+  "B03": "sales",
+  "B04": "scenario"
+}

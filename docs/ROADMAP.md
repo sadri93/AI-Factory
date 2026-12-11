@@ -16,7 +16,7 @@ Le suivi des jalons livrés et des limites observées est tenu dans le [journal 
 
 ## Capitalisation de l’expertise
 
-Le socle partagé, les contrats de transmission et une procédure de revue indépendante sont disponibles. La chaîne de délégation a été testée sur Hermes avec un fournisseur de test. L’étape suivante compare le socle à Gemini mono et à Gemini avec des Workers DeepSeek sur les mêmes lots. Valider le passage complet dans Bot Chat avec un modèle performant et mesurer la latence, les coûts par rôle, les décisions injustifiées et la couverture avant et après consolidation. [Validation du socle](poc/shared-expertise/README.md) · [Catalogue](poc/shared-expertise/modeles.md)
+La bibliothèque 1.1 qualifie les transmissions Hermes avec des LLM réels, un contrôle strict et un essai complet avec le client Desktop isolé. Un passage autonome borné lit deux flux publics. Le prochain passage compare recherche autonome, extraction à partir d’ancres et qualification guidée sur un lot web annoté incluant les pages de détail. Mesurer les omissions, les erreurs, le coût et la latence par rôle. L’activation d’une nouvelle route et la promotion des propositions automatisées passent par la validation humaine. [Exécution réelle](poc/shared-expertise/execution/README.md) · [Catalogue](poc/shared-expertise/modeles.md)
 
 Les nouveaux rapports de chat réutilisent l’historique de session. Qualifier ensuite un historique métier réimportable et la consultation des rapports antérieurs, en commençant par une preuve de reprise, d’identité et de rétention. Évaluer l’usage de l’Artifact Store pour relire les preuves attachées. [ADR 0012](adr/0012-expertise-mutualisee.md) · [Contrat artefacts](adr/0006-artefacts-acquisition.md)
 

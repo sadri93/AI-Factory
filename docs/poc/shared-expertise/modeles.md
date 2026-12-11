@@ -30,3 +30,8 @@ La policy s’appuie sur la complexité, le risque et les mesures de qualité, c
 ## Proposition d’évolution
 
 La responsabilité Model Intelligence est une tâche ponctuelle. À partir d’une erreur ou d’une nouvelle route, elle choisit un lot figé, définit le benchmark avant l’essai et propose un patch de configuration. Mesurer au minimum le taux de sorties valides, la précision, la couverture, les pertes de preuves, les appels d’outils, le temps de bout en bout et le coût par rôle. Conserver les échecs et les données de coût manquantes. La revue examine l’écart de périmètre de la mesure et le gain par rapport à la stratégie actuelle. [Format d’expérience](../../../agents/shared-expertise/skills/ai-factory-learning/references/experience.md)
+
+
+## Exécution après la PR 19
+
+Le profil Sales Intelligence 0.4.0 épingle les routes par modèle au moyen de `provider_routing.models`. La comparaison réelle du même lot PR 18 donne une couverture de 23/24 en mono pour chaque modèle et 24/24 pour Gemini avec deux Workers DeepSeek. Le test d’un reviewer Gemini depuis un Manager économique relève cinq verdicts corrects sur des affirmations préalablement défiées. Dans Desktop, le bouton de choix de modèle sélectionne la route du chat, et `/review` a réellement exécuté la route Gemini avec un parent DeepSeek dans le profil isolé. [Résultats et reçus](execution/README.md) · [Usage Desktop](../../../agents/sales-intelligence/README.md)
