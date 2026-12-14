@@ -74,6 +74,15 @@ def test_hold_survives_absent_or_duplicate_receipt(tmp_path: Path) -> None:
     assert [row["booked"] for row in json.loads(path.read_text())] == [100, 1, 100]
 
 
+def test_settle_accepts_keepalive_padded_json_receipt(tmp_path: Path) -> None:
+    path = tmp_path / "ledger.json"
+    path.write_text('[{"booked": 0}]')
+    one = guard.reserve(path, 100, 400, MODEL, "deepinfra/fp8")
+    body = b'\n         \n{"id":"generation","usage":{"cost":0.000000001}}'
+    guard.settle(path, one, body)
+    assert [row["booked"] for row in json.loads(path.read_text())] == [0, 1]
+
+
 def test_missing_ledger_does_not_reset_budget(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         guard.reserve(tmp_path / "absent.json", 10, 100, MODEL, "deepinfra/fp8")

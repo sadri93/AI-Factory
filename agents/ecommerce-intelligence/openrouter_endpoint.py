@@ -148,9 +148,10 @@ def reserve(path: Path, amount: int, cap: int, model: str, route: str) -> str:
 
 def settle(path: Path, identifier: str, body: bytes) -> None:
     receipts: list[dict[str, JsonValue]] = []
+    # OpenRouter pads slow non-streamed replies with leading whitespace.
     lines = (
-        [body]
-        if body.startswith(b"{")
+        [body.lstrip()]
+        if body.lstrip().startswith(b"{")
         else [line[6:] for line in body.splitlines() if line.startswith(b"data: {")]
     )
     for line in lines:
