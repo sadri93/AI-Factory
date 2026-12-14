@@ -33,4 +33,10 @@ Hermes a produit un rapport Markdown en 19 secondes sur un lot fictif fourni par
 
 La part utilisée de la fenêtre de session a augmenté d’un point au premier relevé et de deux points au relevé différé. La fenêtre hebdomadaire est restée stable à la précision affichée et les deux échéances sont restées identiques. Les compteurs sont agrégés au niveau du compte, ce qui empêche d’attribuer un delta exact à ce seul tour. Le relevé différé du fournisseur indique `has_credits: false` et un solde nul pour cette connexion. Le statut `included` enregistré par Hermes décrit la route d’abonnement. La mesure d’un débit sur crédits reste bloquée pour ce compte.
 
-La CLI est qualifiée pour un tour de synthèse sur quota inclus. Le retour à la route habituelle dans Bot Chat et les contrôles d’admission propres à Codex restent ouverts. La production garde donc ses routes et son authentification actuelles. Les contrôles Python du dépôt et le test facultatif du runtime Hermes avec un fournisseur de test ont réussi.
+La CLI est qualifiée pour un tour de synthèse sur quota inclus. Le retour à la route habituelle après un tour dans Bot Chat et les contrôles d’admission propres à Codex restent ouverts. Les contrôles Python du dépôt et le test facultatif du runtime Hermes avec un fournisseur de test ont réussi.
+
+## Sélecteur de modèles dans Hermes Desktop
+
+Dans **Bots → AI Factory**, **AI Factory** désigne aussi le bot du profil par défaut de la passerelle dédiée, configuré sur Qwen local. **Ecommerce Intelligence** est le profil métier. Son catalogue en service a renvoyé les deux modèles de `ecommerce-budget` et DeepSeek comme modèle par défaut. La passerelle **This Device** dispose d’un autre magasin d’authentification, ce qui explique la présence de Codex dans ses bots.
+
+Dans la passerelle isolée de qualification, l’API du sélecteur a renvoyé le fournisseur `openai-codex` et `gpt-6-sol` après connexion du profil E-commerce. Elle a aussi conservé les deux modèles de `ecommerce-budget` et DeepSeek comme modèle par défaut. La lecture du catalogue a exercé la disponibilité du modèle sans lancer d’inférence. [Sélecteur et portée des comptes dans Desktop](https://github.com/NousResearch/hermes-agent/blob/v0.23.6/website/docs/user-guide/desktop.md)
