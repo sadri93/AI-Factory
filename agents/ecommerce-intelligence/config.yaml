@@ -1,10 +1,9 @@
 model:
-  provider: custom:ecommerce-budget
-  default: deepseek/deepseek-v4.1-flash-1017
-  context_length: 65536
+  provider: openai-codex
+  default: gpt-6.2-sol
 providers:
   ecommerce-budget:
-    api: http://127.0.0.1:19124/v1
+    api: http://127.0.0.1:19125/v1
     key_env: AI_FACTORY_INFERENCE_TOKEN
     transport: chat_completions
     models:
@@ -36,8 +35,7 @@ auxiliary:
   background_review:
     enabled: false
   review:
-    provider: custom:ecommerce-budget
-    model: google/gemini-3.8-flash
+    provider: auto
 memory:
   memory_enabled: true
   user_profile_enabled: false
@@ -55,20 +53,14 @@ cron:
   max_parallel_jobs: 1
 delegation:
   backend: default
-  provider: custom:ecommerce-budget
-  model: deepseek/deepseek-v4.1-flash-1017
   max_iterations: 5
   max_concurrent_children: 2
   oneshot_max_children: 4
   max_spawn_depth: 1
   orchestrator_enabled: false
   child_timeout_seconds: 45
-  reasoning_effort: none
   auto_resume: false
   inherit_mcp_toolsets: false
-  fallback_providers:
-    - provider: custom:ecommerce-budget
-      model: google/gemini-3.8-flash
 mcp_servers:
   evidence:
     command: uv

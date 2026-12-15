@@ -7,8 +7,6 @@
       "skills": [
         "product-signal-qualification"
       ],
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self"
       ],
@@ -35,8 +33,6 @@
       "skills": [
         "product-signal-qualification"
       ],
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001"
@@ -64,8 +60,6 @@
       "skills": [
         "advertising-intelligence"
       ],
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001",
@@ -94,8 +88,6 @@
       "skills": [
         "marketing-intelligence"
       ],
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "provider": "custom:ecommerce-budget",
       "context_from": [
         "self",
         "ec4b8c100001",
