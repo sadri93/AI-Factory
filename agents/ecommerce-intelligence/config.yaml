@@ -10,7 +10,9 @@ providers:
     models:
       deepseek/deepseek-v4.1-flash-1017: {prompt_caching: false}
       google/gemini-3.8-flash: {prompt_caching: false}
-fallback_providers: []
+fallback_providers:
+  - provider: custom:ecommerce-budget
+    model: google/gemini-3.8-flash
 platform_toolsets:
   cli: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
   api_server: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
@@ -64,7 +66,9 @@ delegation:
   reasoning_effort: none
   auto_resume: false
   inherit_mcp_toolsets: false
-  fallback_providers: []
+  fallback_providers:
+    - provider: custom:ecommerce-budget
+      model: google/gemini-3.8-flash
 mcp_servers:
   evidence:
     command: uv
