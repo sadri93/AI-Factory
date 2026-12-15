@@ -53,6 +53,35 @@ Le dashboard E-commerce peut utiliser un service utilisateur qui lance `hermes s
 
 Dans **Sessions**, sélectionner le gateway puis le profil. Le gateway local donne accès au profil par défaut et à Sales Intelligence. **AI Factory → Ecommerce Intelligence** ouvre le profil métier. **Bots** présente aussi les profils des deux gateways. Avant la bascule, sauvegarder les bases de sessions, le registre et les états de routines. Vérifier la présence des sessions existantes, le maintien des schedulers et l’état des routines de chaque racine après la bascule.
 
+### Développer AI Factory depuis Desktop
+
+Dans **Bots → AI Factory → Ecommerce Intelligence**, ouvrir une nouvelle conversation pour obtenir les outils du profil. Le terminal, les fichiers et `execute_code` utilisent le même bac à sable Docker persistant. Le checkout de travail est sous `/workspace/ai-factory`. Hermes peut y préparer un outil, modifier la configuration versionnée, lancer les vérifications et créer des commits locaux. Le navigateur Chromium du conteneur sert aux pages de test locales. Pour les sources publiques, le profil conserve la recherche Web et les MCP de lecture existants. [Terminal Hermes](https://hermesagent.com/docs/user-guide/configuration#terminal-backend-configuration) · [Outils Hermes](https://hermesagent.com/docs/user-guide/features/tools)
+
+L’opérateur prépare l’image et le bundle depuis le checkout approuvé. La construction récupère les dépendances publiques verrouillées. Le conteneur Hermes lancé ensuite travaille hors ligne avec Python 3.12, uv, Node 24, pnpm et Chromium.
+
+```sh
+git archive HEAD agents/ecommerce-intelligence/Dockerfile pyproject.toml uv.lock \
+  services/mission-engine/pyproject.toml services/task-engine/pyproject.toml \
+  apps/dashboard/package.json apps/dashboard/pnpm-lock.yaml |
+  docker build -t ai-factory-hermes-dev:py312 -f agents/ecommerce-intelligence/Dockerfile -
+git bundle create /chemin/absolu/seed/ai-factory.bundle refs/heads/main
+```
+
+Préparer un répertoire `seed` et un répertoire dédié aux livrables dans le cache de documents du profil. Dans la configuration du profil, renseigner les chemins absolus pour les montages et la livraison de fichiers. Hermes v0.23.6 transmet les chaînes du tableau `docker_volumes` telles quelles à Docker.
+
+```yaml
+terminal:
+  docker_volumes:
+    - "/chemin/absolu/seed:/mnt/ai-factory:ro"
+    - "/chemin/absolu/documents/ai-factory:/output:rw"
+gateway:
+  media_delivery_allow_dirs: ["/chemin/absolu/documents/ai-factory"]
+```
+
+Dans le conteneur, cloner le bundle avec `git clone --branch main /mnt/ai-factory/ai-factory.bundle /workspace/ai-factory`. À la racine du checkout, `uv run --locked --offline pytest` lance les tests Python. Dans `apps/dashboard`, installer les dépendances avec `pnpm install --offline --frozen-lockfile --store-dir /opt/ai-factory/pnpm-store`. Les fichiers écrits dans `/output` peuvent être joints à la conversation avec `MEDIA:/output/nom-du-fichier`, y compris un patch ou un bundle Git à examiner avant publication.
+
+Le montage en lecture seule permet de cloner le dépôt de référence. Le checkout qui exécute le service OpenRouter, les secrets du profil, le registre budgétaire et le socket Docker restent hors des montages du conteneur. Le mode d’approbation manuel s’applique aux commandes que Hermes détecte comme dangereuses. Le code lancé dans le conteneur s’exécute avec les permissions du checkout de travail et du dossier de livrables. Appliquer la configuration en service, activer les routines et publier les changements depuis les commandes opérateur de Desktop, après revue. Les écritures dans les skills et la mémoire passent par `/skills pending` et `/memory pending`. [Sécurité Hermes](https://hermesagent.com/docs/user-guide/security) · [Artifacts Desktop](https://hermesagent.com/docs/user-guide/desktop#artifacts)
+
 ### Essai sur données fictives
 
 Pour le test ci-dessous sur un lot fermé fictif, désactiver le toolset Web dans la conversation d’essai.
