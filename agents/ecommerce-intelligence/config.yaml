@@ -13,16 +13,43 @@ fallback_providers:
   - provider: custom:ecommerce-budget
     model: google/gemini-3.8-flash
 platform_toolsets:
-  cli: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
+  cli: [terminal, file, code_execution, web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
   api_server: [web, skills, delegation, memory, session_search, mcp-evidence, mcp-snap_ads, mcp-market_signals]
   cron: [web, skills, memory, mcp-snap_ads, mcp-market_signals]
+terminal:
+  backend: docker
+  cwd: /workspace
+  docker_image: ai-factory-hermes-dev:py312
+  docker_network: false
+  docker_mount_cwd_to_workspace: false
+  docker_run_as_host_user: true
+  docker_forward_env: []
+  env_passthrough: []
+  credential_files: []
+  docker_env:
+    UV_OFFLINE: "1"
+    GIT_TERMINAL_PROMPT: "0"
+    TMPDIR: /workspace
+  container_persistent: true
+approvals:
+  mode: manual
+  cron_mode: deny
+  unattended_mode: deny
 agent:
   max_turns: 16
   run_budget_seconds: 240
   api_max_retries: 1
   auto_recovery_cycles: 0
   reasoning_effort: low
-  disabled_toolsets: [project, catalog]
+  coding_context: "off"
+  disabled_toolsets: [project, catalog, desktop_ui, browser, computer_use, cronjob]
+  environment_hint: >-
+    For AI Factory development, use the Docker checkout at /workspace/ai-factory.
+    The operator-supplied Git bundle at /mnt/ai-factory/ai-factory.bundle is read-only.
+    For the first checkout, clone the bundle with git clone --branch main.
+    Put files for Desktop in /output. Prepare configuration and tools as Git changes
+    in the checkout. The operator applies live configuration and handles routines,
+    publication and spending in Desktop.
 tool_loop_guardrails:
   loop_caps:
     max_web_searches: 6
@@ -120,3 +147,5 @@ security:
   allow_private_urls: false
 gateway:
   standalone: false
+  strict: true
+  trust_recent_files: false
